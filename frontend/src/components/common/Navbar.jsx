@@ -7,9 +7,9 @@ const Navbar = () => {
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const navigate = useNavigate();
     
-    const handleLogout = () => {
-        logout(); // USE CONTEXT LOGOUT
+    const handleLogout = async () => {
         setIsMobileMenuOpen(false);
+        await logout();
         navigate('/');
     }
     

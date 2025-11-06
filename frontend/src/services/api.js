@@ -33,4 +33,5 @@ export const apiCall = async (endpoint, method = 'GET', body = null, requiresAut
 export const auth = {
     login: (email, password) => apiCall('/user/auth/login', 'POST', { email, password }),
     register: (email, password, name) => apiCall('/user/auth/register', 'POST', { email, password, name }),
+    logout: () => apiCall('/user/auth/logout', 'POST', null, true),
 };

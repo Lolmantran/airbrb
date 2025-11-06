@@ -1,13 +1,12 @@
-import { useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate} from 'react-router-dom';
-import reactLogo from './assets/react.svg';
-import viteLogo from '/vite.svg';
 import Dashboard from './pages/Dashboard';
 import Register from './pages/Register';
 import Navbar from './components/common/Navbar';
 import Login from './pages/Login';
 import { AuthProvider } from './context/AuthContext';
-
+import ProtectedRoute from './components/common/ProtectedRoute';
+import HostedListings from './pages/HostedListings';
+import CreateListing from './pages/CreateListing';
 function App() {
 
   return (
@@ -20,6 +19,22 @@ function App() {
               <Route path="/" element={<Dashboard/>}/>
               <Route path="/login" element={<Login/>}/>
               <Route path="/register" element={<Register/>}/>
+              <Route 
+                path="/hosted-listings" 
+                element={
+                  <ProtectedRoute>
+                    <HostedListings />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/create-listing" 
+                element={
+                  <ProtectedRoute>
+                    <CreateListing />
+                  </ProtectedRoute>
+                } 
+              />
             </Routes>
           </main>
         </div>

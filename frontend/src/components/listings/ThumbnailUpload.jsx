@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-const ThumbnailUpload = () => {
+const ThumbnailUpload = ({ thumbnail, setThumbnail }) => {
     const [uploadType, setUploadType] = useState('image');
     const handleImageUpload = (e) => {
         const file = e.target.files[0];
@@ -12,7 +12,7 @@ const ThumbnailUpload = () => {
             reader.readAsDataURL(file);
         }
     };
-    const handleYoutubeUrl = (url) => {
+    const handleYouTubeUrl = (url) => {
         setThumbnail(url);
     };
 
@@ -27,7 +27,7 @@ const ThumbnailUpload = () => {
                     <input
                     type='radio'
                     value='image'
-                    checked={upload === 'image'}
+                    checked={uploadType === 'image'}
                     onChange={(e) => setUploadType(e.target.value)}
                     className='mr-2 text-pink-600 focus:ring-pink-500'
                     />

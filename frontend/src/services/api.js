@@ -35,3 +35,13 @@ export const auth = {
     register: (email, password, name) => apiCall('/user/auth/register', 'POST', { email, password, name }),
     logout: () => apiCall('/user/auth/logout', 'POST', null, true),
 };
+
+export const listings = {
+    getAll: () => apiCall('/listings'),
+    getById: (id) => apiCall(`/listings/${id}`),
+    create: (data) => apiCall('/listings/new', 'POST', data, true),
+    update: (id, data) => apiCall(`/listings/${id}`, 'PUT', data, true),
+    delete: (id) => apiCall(`/listings/${id}`, 'DELETE', null, true),
+    publish: (id, availability) => apiCall(`/listings/publish/${id}`, 'PUT', { availability }, true),
+    unpublish: (id) => apiCall(`/listings/unpublish/${id}`, 'PUT', null, true),
+};

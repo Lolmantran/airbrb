@@ -1,21 +1,26 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useState, useContext } from 'react';
+import { AuthContext } from '../../context/AuthContext';
 
 const Navbar = () => {
-    const [isAuthenticated, setIsAuthenticated] = useState(true); // replace later
+    const { isAuthenticated, logout } = useContext(AuthContext); // USE CONTEXT HERE
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const navigate = useNavigate();
+    
     const handleLogout = () => {
-        setIsAuthenticated(false);
-        setIsMobileMenuOpen(false)
+        logout(); // USE CONTEXT LOGOUT
+        setIsMobileMenuOpen(false);
         navigate('/');
     }
+    
     const toggleMobileMenu = () => {
         setIsMobileMenuOpen(!isMobileMenuOpen);
     }
+    
     const closeMobileMenu = () => {
         setIsMobileMenuOpen(false);
     }
+    
     return ( 
         <nav className='bg-white shadow-md sticky top-0 z-50'>
             <div className='container mx-auto px-4'>
@@ -24,6 +29,7 @@ const Navbar = () => {
                     <Link
                     to="/"
                     className='flex items-center space-x-2 text-2xl font-bold text-pink-600 hover:text-pink-700 transition-colors'
+                    onClick={closeMobileMenu}
                     >
                         <svg 
                         className="w-8 h-8" 
@@ -132,7 +138,7 @@ const Navbar = () => {
                     </button>
                 </div>
 
-                {/* Mobile Menu (hidden by default) */}
+                {/* Mobile Menu (conditionally rendered) */}
                 {isMobileMenuOpen && (
                     <div className="md:hidden pb-4 border-t border-gray-200 pt-4">
                         <div className="flex flex-col space-y-3">

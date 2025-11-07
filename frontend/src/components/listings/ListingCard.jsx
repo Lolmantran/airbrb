@@ -101,3 +101,4 @@ const ListingCard = ({ listing, onDelete, onPublish }) => {
         </div>
     )
 }
+export default ListingCard;

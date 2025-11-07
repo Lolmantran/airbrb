@@ -7,6 +7,7 @@ import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import HostedListings from './pages/HostedListings';
 import CreateListing from './pages/CreateListing';
+import EditListing from './pages/EditListing';
 function App() {
 
   return (
@@ -32,6 +33,14 @@ function App() {
                 element={
                   <ProtectedRoute>
                     <CreateListing />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/edit-listing/:id" 
+                element={
+                  <ProtectedRoute>
+                    <EditListing />
                   </ProtectedRoute>
                 } 
               />

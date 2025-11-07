@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { listings, bookings } from '../services/api';
 import PublicListingCard from '../components/listings/PublicListingCard';
 import Toast from '../components/common/Toast';
+import SearchFilters from '../components/common/SearchFilters';
 const Dashboard = () => {
     const [allListings, setAllListings] = useState([]);
     const [displayedListings, setDisplayedListings] = useState([]);
@@ -74,7 +75,13 @@ const Dashboard = () => {
         }
         setDisplayedListings(sorted);
     }, [allListings, userBookings, isLoggedIn]);
+    const handleApplyFilters = (filters) => {
+        setActiveFilters(filters);
+    };
 
+    const handleClearFilters = () => {
+        setActiveFilters(null);
+    };
     
     return (
         <div className='max-w-7xl mx-auto'>
@@ -88,7 +95,11 @@ const Dashboard = () => {
                     Discover unique places to stay around the world
                 </p>
             </div>
-
+            {/* Search Filters */}
+            <SearchFilters 
+                onApplyFilters={handleApplyFilters}
+                onClearFilters={handleClearFilters}
+            />
             {/* Loading State */}
             {isLoading && (
                 <div className="text-center py-12">

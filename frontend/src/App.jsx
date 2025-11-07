@@ -1,33 +1,54 @@
-import { useState } from 'react';
-import reactLogo from './assets/react.svg';
-import viteLogo from '/vite.svg';
-
+import { BrowserRouter, Routes, Route, Navigate} from 'react-router-dom';
+import Dashboard from './pages/Dashboard';
+import Register from './pages/Register';
+import Navbar from './components/common/Navbar';
+import Login from './pages/Login';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/common/ProtectedRoute';
+import HostedListings from './pages/HostedListings';
+import CreateListing from './pages/CreateListing';
+import EditListing from './pages/EditListing';
 function App() {
-  const [count, setCount] = useState(0);
-  
+
   return (
-    <>
-      <div>
-        <a href="https://vitejs.dev" target="_blank" rel="noreferrer noopener">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank" rel="noreferrer noopener">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button id="counter" onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+    <BrowserRouter>
+      <AuthProvider>
+        <div className='min-h-screen bg-gray-50'>
+          <Navbar/>
+          <main className='container mx-auto px-4 py-8'>
+            <Routes>
+              <Route path="/" element={<Dashboard/>}/>
+              <Route path="/login" element={<Login/>}/>
+              <Route path="/register" element={<Register/>}/>
+              <Route 
+                path="/hosted-listings" 
+                element={
+                  <ProtectedRoute>
+                    <HostedListings />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/create-listing" 
+                element={
+                  <ProtectedRoute>
+                    <CreateListing />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/edit-listing/:id" 
+                element={
+                  <ProtectedRoute>
+                    <EditListing />
+                  </ProtectedRoute>
+                } 
+              />
+            </Routes>
+          </main>
+        </div>
+      </AuthProvider>
+    </BrowserRouter>
   )
 }
 

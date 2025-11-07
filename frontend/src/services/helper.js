@@ -130,3 +130,45 @@ export const sortWithUserBookingsFirst = (listings, userBookings) => {
 
   return [...withUserBookings, ...withoutUserBookings];
 };
+/**
+ * Calculate number of nights between two dates
+ */
+export const calculateNights = (startDate, endDate) => {
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+  const diffTime = Math.abs(end - start);
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  return diffDays;
+};
+
+/**
+ * Format date to readable string
+ */
+export const formatDate = (dateString) => {
+  const date = new Date(dateString);
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  });
+};
+
+/**
+ * Check if date range is valid
+ */
+export const isValidDateRange = (startDate, endDate) => {
+  if (!startDate || !endDate) return false;
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+  return end > start;
+};
+
+/**
+ * Check if date is in the past
+ */
+export const isPastDate = (dateString) => {
+  const date = new Date(dateString);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return date < today;
+};

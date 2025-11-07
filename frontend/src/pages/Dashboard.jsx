@@ -3,12 +3,22 @@ import { listings, bookings } from '../services/api';
 import PublicListingCard from '../components/listings/PublicListingCard';
 import Toast from '../components/common/Toast';
 import SearchFilters from '../components/common/SearchFilters';
+import {
+    filterBySearch,
+    filterByBedrooms,
+    filterByDateRange,
+    filterByPrice,
+    sortByRating,
+    sortWithUserBookingsFirst
+} from "../services/helper"
 const Dashboard = () => {
     const [allListings, setAllListings] = useState([]);
     const [displayedListings, setDisplayedListings] = useState([]);
     const [userBookings, setUserBookings] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
+    const [activeFilters, setActiveFilters] = useState(null);
+
     const isLoggedIn = !!localStorage.getItem('token');
     useEffect(() => {
         fetchData();
@@ -46,35 +56,52 @@ const Dashboard = () => {
         }
     };
 
+    // Apply filters and sorting
     useEffect(() => {
         if (allListings.length === 0) {
-            setDisplayedListings([]);
-            return;
+        setDisplayedListings([]);
+        return;
         }
-        let sorted = [...allListings];
-        if (isLoggedIn && userBookings.length > 0) {
-            const userBookingListingIds = userBookings
-            .filter(booking => booking.status === 'accepted' || booking.status === 'pending')
-            .map(booking => booking.listingId);
-            // Separate listings into two groups
-            const withUserBookings = sorted.filter(listing => 
-                userBookingListingIds.includes(listing.id)
-            );
-            const withoutUserBookings = sorted.filter(listing => 
-                !userBookingListingIds.includes(listing.id)
-            );
-            // Sort both groups alphabetically by title
-            withUserBookings.sort((a, b) => a.title.localeCompare(b.title));
-            withoutUserBookings.sort((a, b) => a.title.localeCompare(b.title));
 
-            // Combine: user bookings first, then others
-            sorted = [...withUserBookings, ...withoutUserBookings];
-        } else {
-            // Just sort alphabetically if not logged in or no bookings
-            sorted.sort((a, b) => a.title.localeCompare(b.title));
+        let filtered = [...allListings];
+
+        // Apply filters if they exist
+        if (activeFilters) {
+        // 1. Search by text (title or city)
+        if (activeFilters.searchText) {
+            filtered = filterBySearch(filtered, activeFilters.searchText);
         }
-        setDisplayedListings(sorted);
-    }, [allListings, userBookings, isLoggedIn]);
+
+        // 2. Filter by bedrooms
+        if (activeFilters.bedrooms.min || activeFilters.bedrooms.max) {
+            filtered = filterByBedrooms(filtered, activeFilters.bedrooms.min, activeFilters.bedrooms.max);
+        }
+
+        // 3. Filter by date range
+        if (activeFilters.dateRange.start && activeFilters.dateRange.end) {
+            filtered = filterByDateRange(filtered, activeFilters.dateRange.start, activeFilters.dateRange.end);
+        }
+
+        // 4. Filter by price
+        if (activeFilters.price.min || activeFilters.price.max) {
+            filtered = filterByPrice(filtered, activeFilters.price.min, activeFilters.price.max);
+        }
+
+        // 5. Sort by rating (if selected)
+        if (activeFilters.ratingSort) {
+            filtered = sortByRating(filtered, activeFilters.ratingSort);
+        }
+        }
+
+        // 6. Sort with user bookings first (if logged in), then alphabetically
+        if (!activeFilters || !activeFilters.ratingSort) {
+        // Only apply user bookings sort if rating sort is not active
+        filtered = sortWithUserBookingsFirst(filtered, isLoggedIn ? userBookings : []);
+        }
+
+        setDisplayedListings(filtered);
+    }, [allListings, userBookings, isLoggedIn, activeFilters]);
+
     const handleApplyFilters = (filters) => {
         setActiveFilters(filters);
     };

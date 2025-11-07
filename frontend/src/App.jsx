@@ -8,6 +8,7 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 import HostedListings from './pages/HostedListings';
 import CreateListing from './pages/CreateListing';
 import EditListing from './pages/EditListing';
+import ListingDetail from './pages/ListingDetail';
 function App() {
 
   return (
@@ -20,6 +21,7 @@ function App() {
               <Route path="/" element={<Dashboard/>}/>
               <Route path="/login" element={<Login/>}/>
               <Route path="/register" element={<Register/>}/>
+              <Route path="/listing/:id" element={<ListingDetail />} />
               <Route 
                 path="/hosted-listings" 
                 element={

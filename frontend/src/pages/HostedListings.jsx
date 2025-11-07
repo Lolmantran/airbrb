@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { listings } from '../services/api';
 import ListingCard from '../components/listings/ListingCard';
 import DeleteConfirmModal from '../components/listings/DeleteConfirmModal';
+import PublishModal from '../components/listings/PublishModal';
 import Toast from '../components/common/Toast';
 
 const HostedListings = () => {
@@ -10,75 +11,112 @@ const HostedListings = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const [deleteModal, setDeleteModal] = useState({ isOpen: false, listing: null});
+  const [deleteModal, setDeleteModal] = useState({ isOpen: false, listing: null });
+  const [publishModal, setPublishModal] = useState({ isOpen: false, listing: null });
   const navigate = useNavigate();
+
+  useEffect(() => {
+    fetchListings();
+  }, []);
 
   const fetchListings = async () => {
     setIsLoading(true);
     try {
       const response = await listings.getAll();
       const userEmail = localStorage.getItem('email');
+      
+      // Filter only listings created by current user
       const userListings = response.listings.filter(
         listing => listing.owner === userEmail
       );
-      setMyListings(userListings);
+      
+      // Fetch full details for each listing to get published status
+      const detailedListings = await Promise.all(
+        userListings.map(async (listing) => {
+          try {
+            const detailResponse = await listings.getById(listing.id);
+            return { ...listing, ...detailResponse.listing };
+          } catch (err) {
+            console.error(`Failed to fetch details for listing ${listing.id}:`, err);
+            return listing; // Return basic listing if details fail
+          }
+        })
+      );
+      
+      setMyListings(detailedListings);
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'Failed to fetch listings');
     } finally {
       setIsLoading(false);
     }
-  }
-
-  useEffect(() => {
-    fetchListings();
-  }, []);
+  };
 
   const handleDelete = (listing) => {
     setDeleteModal({ isOpen: true, listing });
-  }
+  };
+
   const confirmDelete = async () => {
     try {
       await listings.delete(deleteModal.listing.id);
-      setSuccess("Listing deleted successfully");
-      setDeleteModal({ isOpen: false, listing: null});
+      setSuccess('Listing deleted successfully');
+      setDeleteModal({ isOpen: false, listing: null });
+      await fetchListings();
     } catch (err) {
-      setError(err.message);
-      setDeleteModal({ isOpen: false, listing: null});
+      setError(err.message || 'Failed to delete listing');
+      setDeleteModal({ isOpen: false, listing: null });
     }
   };
 
-  const handlePublish = async (listing) => {
-    try {
-      if (listing.published) {
-        await listings.unpublish(listing.id);
-        setSuccess('Listing unpublished successfully');
-      } else {
-        await listings.publish(listing.id, []);
-        setSuccess('Listing published successfully');
-      }
-      fetchListings();
-    } catch (err) {
-      setError(err.message);
+  const handlePublishClick = (listing) => {
+    if (listing.published) {
+      handleUnpublish(listing);
+    } else {
+      setPublishModal({ isOpen: true, listing });
     }
   };
+
+  const handlePublish = async (availabilityRanges) => {
+    try {
+      await listings.publish(publishModal.listing.id, availabilityRanges);
+      setSuccess('Listing published successfully!');
+      setPublishModal({ isOpen: false, listing: null });
+      await fetchListings(); // Will now get the updated published status
+    } catch (err) {
+      setError(err.message || 'Failed to publish listing');
+      setPublishModal({ isOpen: false, listing: null });
+    }
+  };
+
+  const handleUnpublish = async (listing) => {
+    try {
+      await listings.unpublish(listing.id);
+      setSuccess('Listing unpublished successfully');
+      await fetchListings(); // Will now get the updated published status
+    } catch (err) {
+      setError(err.message || 'Failed to unpublish listing');
+    }
+  };
+
   return (
-    <div className='max-w-7xl mx-auto'>
+    <div className="max-w-7xl mx-auto">
       {error && <Toast message={error} type="error" onClose={() => setError('')} />}
       {success && <Toast message={success} type="success" onClose={() => setSuccess('')} />}
+
       {/* Header */}
-      <div className='flex justify-between items-center mb-8'>
+      <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className='text-3xl font-bold text-gray-900'>My listings</h1>
-          <p className='text-gray-600 mt-2'>Manage your property listings</p>
+          <h1 className="text-3xl font-bold text-gray-900">My Listings</h1>
+          <p className="text-gray-600 mt-2">Manage your property listings</p>
         </div>
-        <button 
+        <button
           onClick={() => navigate('/create-listing')}
-          className='px-6 py-3 bg-pink-600 text-white font-medium rounded-lg hover:bg-pink-700 transition-colors shadow-sm flex items-center gap-2'>
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
+          className="px-6 py-3 bg-pink-600 text-white font-medium rounded-lg hover:bg-pink-700 transition-colors shadow-sm flex items-center gap-2"
+        >
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+          </svg>
           Create New Listing
-          </button>
+        </button>
       </div>
 
       {/* Loading */}
@@ -88,7 +126,8 @@ const HostedListings = () => {
           <p className="text-gray-600 mt-4">Loading your listings...</p>
         </div>
       )}
-      {/* Empty Listing */}
+
+      {/* Empty State */}
       {!isLoading && myListings.length === 0 && (
         <div className="text-center py-12 bg-white rounded-lg shadow-md">
           <svg className="w-24 h-24 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -104,27 +143,38 @@ const HostedListings = () => {
           </button>
         </div>
       )}
+
       {/* Listings Grid */}
       {!isLoading && myListings.length > 0 && (
-        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {myListings.map((listing) => (
             <ListingCard
               key={listing.id}
               listing={listing}
               onDelete={handleDelete}
-              onPublish={handlePublish}/>
+              onPublish={handlePublishClick}
+            />
           ))}
         </div>
       )}
-      {/* Delete confirmation modal */}
+
+      {/* Delete Confirmation Modal */}
       <DeleteConfirmModal
         isOpen={deleteModal.isOpen}
         onClose={() => setDeleteModal({ isOpen: false, listing: null })}
         onConfirm={confirmDelete}
         listingTitle={deleteModal.listing?.title}
       />
+
+      {/* Publish Modal */}
+      <PublishModal
+        isOpen={publishModal.isOpen}
+        onClose={() => setPublishModal({ isOpen: false, listing: null })}
+        onConfirm={handlePublish}
+        listingTitle={publishModal.listing?.title}
+      />
     </div>
-  )
+  );
 };
 
 export default HostedListings;

@@ -1,5 +1,132 @@
+import { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { listings } from '../services/api';
+import Toast from '../components/common/Toast';
+import BedroomInput from '../components/listings/BedroomInput';
+import AmenitiesSelector from '../components/listings/AmenitiesSelector';
+import ThumbnailUpload from '../components/listings/ThumbnailUpload';
+
+const PROPERTY_TYPES = ['House', 'Apartment', 'Condo', 'Villa', 'Cottage', 'Studio', 'Other'];
+
 const EditListing = () => {
-  
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const [title, setTitle] = useState('');
+  const [address, setAddress] = useState('');
+  const [price, setPrice] = useState('');
+  const [thumbnail, setThumbnail] = useState('');
+  const [propertyType, setPropertyType] = useState('House');
+  const [bathrooms, setBathrooms] = useState('');
+  const [bedrooms, setBedrooms] = useState([]);
+  const [amenities, setAmenities] = useState([]);
+  const [propertyImages, setPropertyImages] = useState([]);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [isFetching, setIsFetching] = useState(true);
+
+  useEffect(() => {
+    fetchListing();
+  }, [id])
+  const fetchListing = async () => {
+    setIsFetching(true);
+    try {
+        const response = await listings.getById(id);
+        const listing = response.listing;
+        setTitle(listing.title || '');
+        setAddress(listing.address || '');
+        setPrice(listing.price || '');
+        setThumbnail(listing.thumbnail || '');
+        setPropertyType(listing.metadata?.propertyType || 'House');
+        setBathrooms(listing.metadata?.bathrooms || '');
+        setBedrooms(listing.metadata?.bedrooms || []);
+        setAmenities(listing.metadata?.amenities || []);
+        setPropertyImages(listing.metadata?.propertyImages || []);
+    } catch (err) {
+        setError(err.message);
+    } finally {
+        setIsFetching(false);
+    }
+  };
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+    // Validation
+    if (!title || !address || !price || !bathrooms || bedrooms.length === 0 || amenities.length === 0) {
+      setError('Please fill in all required fields');
+      return;
+    }
+
+    if (parseFloat(price) <= 0) {
+      setError('Price must be greater than 0');
+      return;
+    }
+
+    if (parseInt(bathrooms) <= 0) {
+      setError('Number of bathrooms must be at least 1');
+      return;
+    }
+    setIsLoading(true);
+    try {
+        const listingData = {
+            title,
+            address,
+            price: parseFloat(price),
+            thumbnail,
+            metadata: {
+                propertyType,
+                bathrooms: parseInt(bathrooms),
+                bedrooms, 
+                amenities,
+                propertyImages,
+            }
+        };
+        await listings.update(id, listingData);
+        setSuccess('Listing updated successfully!');
+        setTimeout(() => {
+            navigate('/hosted-listings');
+        }, 1500);
+    } catch (err) {
+        setError(err.message);
+    } finally {
+        setIsLoading(false);
+    }
+  };
+  const handleImageUpload = (e) => {
+    const files = Array.from(e.target.files);
+    const newImages = [];
+
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        newImages.push(reader.result);
+        if (newImages.length === files.length) {
+          setPropertyImages([...propertyImages, ...newImages]);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+  // Calculate total beds
+  const totalBeds = bedrooms.reduce((total, bedroom) => {
+    return total + bedroom.beds.reduce((sum, bed) => sum + bed.count, 0);
+  }, 0);
+
+  const removeImage = (index) => {
+    setPropertyImages(propertyImages.filter((_, i) => i !== index));
+  };
+
+  if (isFetching) {
+    return (
+      <div className="max-w-3xl mx-auto text-center py-12">
+        <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-pink-600"></div>
+        <p className="text-gray-600 mt-4">Loading listing...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-3xl mx-auto">
       {error && <Toast message={error} type="error" onClose={() => setError('')} />}

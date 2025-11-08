@@ -62,3 +62,4 @@ const ImageGallery = ({ images, title }) => {
         
     )
 }
+export default ImageGallery;

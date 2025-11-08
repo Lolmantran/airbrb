@@ -172,3 +172,60 @@ export const isPastDate = (dateString) => {
   today.setHours(0, 0, 0, 0);
   return date < today;
 };
+
+export const calculateDaysOnline = (listing) => {
+  if (!listing.published || !listing.postedOn) {
+    return 0;
+  }
+  
+  const publishedDate = new Date(listing.postedOn);
+  const today = new Date();
+  const diffTime = Math.abs(today - publishedDate);
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  
+  return diffDays;
+};
+
+export const calculateDaysBookedThisYear = (bookings) => {
+  const currentYear = new Date().getFullYear();
+  
+  const acceptedBookingsThisYear = bookings.filter(booking => {
+    if (booking.status !== 'accepted') return false;
+    
+    const bookingYear = new Date(booking.dateRange.start).getFullYear();
+    return bookingYear === currentYear;
+  });
+  
+  const totalNights = acceptedBookingsThisYear.reduce((sum, booking) => {
+    const nights = calculateNights(booking.dateRange.start, booking.dateRange.end);
+    return sum + nights;
+  }, 0);
+  
+  return totalNights;
+};
+
+export const calculateProfitThisYear = (bookings) => {
+  const currentYear = new Date().getFullYear();
+  
+  const acceptedBookingsThisYear = bookings.filter(booking => {
+    if (booking.status !== 'accepted') return false;
+    
+    const bookingYear = new Date(booking.dateRange.start).getFullYear();
+    return bookingYear === currentYear;
+  });
+  
+  const totalProfit = acceptedBookingsThisYear.reduce((sum, booking) => {
+    return sum + (booking.totalPrice || 0);
+  }, 0);
+  
+  return totalProfit;
+};
+
+export const getBookingStats = (bookings) => {
+  return {
+    total: bookings.length,
+    pending: bookings.filter(b => b.status === 'pending').length,
+    accepted: bookings.filter(b => b.status === 'accepted').length,
+    declined: bookings.filter(b => b.status === 'declined').length,
+  };
+};

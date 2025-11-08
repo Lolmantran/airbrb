@@ -51,3 +51,6 @@ export const bookings = {
     accept: (bookingId) => apiCall(`/bookings/accept/${bookingId}`, 'PUT', null, true),
     decline: (bookingId) => apiCall(`/bookings/decline/${bookingId}`, 'PUT', null, true),
 };
+export const reviews = {
+    create: (listingId, bookingId, review) => apiCall(`/listings/${listingId}/review/${bookingId}`, 'PUT', { review }, true),
+};

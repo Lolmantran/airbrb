@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { listings, bookings } from '../services/api';
+import { listings, bookings, reviews as reviewsApi } from '../services/api';
 import ImageGallery from '../components/listings/ImageGallery';
 import BookingStatusCard from '../components/listings/BookingStatusCard';
 import BookingForm from '../components/listings/BookingForm';
+import ReviewForm from '../components/listings/ReviewForm';
 import StarRating from '../components/listings/StarRating';
 import Toast from '../components/common/Toast';
 import { calculateNights } from '../services/helper';
@@ -72,6 +73,19 @@ const ListingDetail = () => {
     }
   };
 
+  const handleReviewSuccess = async (listingId, bookingId, review) => {
+    try {
+      await reviewsApi.create(listingId, bookingId, review);
+      setSuccess('Review submitted successfully!');
+      
+      // Refresh listing to show new review
+      const response = await listings.getById(id);
+      setListing(response.listing);
+    } catch (err) {
+      throw new Error(err.message || 'Failed to submit review');
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="max-w-7xl mx-auto text-center py-12">
@@ -128,6 +142,9 @@ const ListingDetail = () => {
       label: `total for ${nights} night${nights !== 1 ? 's' : ''}`
     };
   }
+
+  // Get accepted bookings for review form
+  const acceptedBookings = userBookings.filter(booking => booking.status === 'accepted');
 
   return (
     <div className="max-w-7xl mx-auto">
@@ -259,6 +276,15 @@ const ListingDetail = () => {
 
           {/* User Bookings Status */}
           {isLoggedIn && <BookingStatusCard bookings={userBookings} />}
+
+          {/* Review Form - Only show if user has accepted bookings */}
+          {isLoggedIn && acceptedBookings.length > 0 && (
+            <ReviewForm 
+              listingId={id}
+              acceptedBookings={acceptedBookings}
+              onReviewSuccess={handleReviewSuccess}
+            />
+          )}
         </div>
       </div>
     </div>

@@ -3,6 +3,7 @@ import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { listings, bookings } from '../services/api';
 import ImageGallery from '../components/listings/ImageGallery';
 import BookingStatusCard from '../components/listings/BookingStatusCard';
+import BookingForm from '../components/listings/BookingForm';
 import StarRating from '../components/listings/StarRating';
 import Toast from '../components/common/Toast';
 import { calculateNights } from '../services/helper';
@@ -16,6 +17,7 @@ const ListingDetail = () => {
   const [userBookings, setUserBookings] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
 
   const isLoggedIn = !!localStorage.getItem('token');
   
@@ -37,20 +39,36 @@ const ListingDetail = () => {
 
       // Fetch user's bookings if logged in
       if (isLoggedIn) {
-        try {
-          const bookingsResponse = await bookings.getAll();
-          const listingBookings = bookingsResponse.bookings.filter(
-            booking => booking.listingId === id
-          );
-          setUserBookings(listingBookings);
-        } catch (err) {
-          console.error('Failed to fetch bookings:', err);
-        }
+        await fetchUserBookings();
       }
     } catch (err) {
       setError(err.message || 'Failed to fetch listing details');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const fetchUserBookings = async () => {
+    try {
+      const bookingsResponse = await bookings.getAll();
+      const listingBookings = bookingsResponse.bookings.filter(
+        booking => booking.listingId === id
+      );
+      setUserBookings(listingBookings);
+    } catch (err) {
+      console.error('Failed to fetch bookings:', err);
+    }
+  };
+
+  const handleBookingSuccess = async (dateRange, totalPrice) => {
+    try {
+      await bookings.create(id, dateRange, totalPrice);
+      setSuccess(`Booking request submitted! Your booking for ${calculateNights(dateRange.start, dateRange.end)} night(s) is pending approval.`);
+      
+      // Refresh user bookings
+      await fetchUserBookings();
+    } catch (err) {
+      throw new Error(err.message || 'Failed to create booking');
     }
   };
 
@@ -97,7 +115,7 @@ const ListingDetail = () => {
     allImages.push(...listing.metadata.images);
   }
 
-  // Calculate price display
+  // Calculate price display for header (based on search)
   let priceDisplay = {
     amount: listing.price,
     label: 'per night'
@@ -113,6 +131,10 @@ const ListingDetail = () => {
 
   return (
     <div className="max-w-7xl mx-auto">
+      {/* Toast Messages */}
+      {error && <Toast message={error} type="error" onClose={() => setError('')} />}
+      {success && <Toast message={success} type="success" onClose={() => setSuccess('')} />}
+
       {/* Back Button */}
       <button
         onClick={() => navigate('/')}
@@ -230,19 +252,10 @@ const ListingDetail = () => {
           </div>
         </div>
 
-        {/* Right Column - Booking & Price */}
+        {/* Right Column - Booking & Status */}
         <div className="space-y-6">
-          {/* Price Card */}
-          <div className="bg-white rounded-lg shadow-md p-6 sticky top-4">
-            <div className="mb-6">
-              <p className="text-3xl font-bold text-pink-600">
-                ${priceDisplay.amount}
-              </p>
-              <p className="text-gray-600">{priceDisplay.label}</p>
-            </div>
-
-            {/* Booking form will go here in next step */}
-          </div>
+          {/* Booking Form */}
+          <BookingForm listing={listing} onBookingSuccess={handleBookingSuccess} />
 
           {/* User Bookings Status */}
           {isLoggedIn && <BookingStatusCard bookings={userBookings} />}

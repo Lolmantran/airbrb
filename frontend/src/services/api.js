@@ -47,7 +47,7 @@ export const listings = {
 };
 export const bookings = {
     getAll: () => apiCall('/bookings', 'GET', null, true),
-    create: (listingId, dateRange) => apiCall(`/bookings/new/${listingId}`, 'POST', { dateRange }, true),
+    create: (listingId, dateRange, totalPrice) => apiCall(`/bookings/new/${listingId}`, 'POST', { dateRange, totalPrice }, true),
     accept: (bookingId) => apiCall(`/bookings/accept/${bookingId}`, 'PUT', null, true),
     decline: (bookingId) => apiCall(`/bookings/decline/${bookingId}`, 'PUT', null, true),
 };

@@ -9,6 +9,7 @@ import HostedListings from './pages/HostedListings';
 import CreateListing from './pages/CreateListing';
 import EditListing from './pages/EditListing';
 import ListingDetail from './pages/ListingDetail';
+import ManageBookings from './pages/ManageBookings';
 function App() {
 
   return (
@@ -30,6 +31,11 @@ function App() {
                   </ProtectedRoute>
                 } 
               />
+              <Route path="/hosted-listings/:id/bookings" element={
+              <ProtectedRoute>
+                <ManageBookings />
+              </ProtectedRoute>
+              } />
               <Route 
                 path="/create-listing" 
                 element={

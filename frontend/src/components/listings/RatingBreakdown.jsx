@@ -1,114 +1,131 @@
-const ReviewsModal = ({ isOpen, onClose, reviews, filterRating }) => {
-  if (!isOpen) return null;
+import { useState } from 'react';
 
-  // Filter reviews by rating if specified
-  const filteredReviews = filterRating
-    ? reviews.filter(review => Math.floor(review.rating) === filterRating)
-    : reviews;
+const RatingBreakdown = ({ reviews, onFilterByRating }) => {
+  const [hoveredRating, setHoveredRating] = useState(null);
 
-  const renderStars = (rating) => {
-    return [1, 2, 3, 4, 5].map((star) => (
-      <svg
-        key={star}
-        className={`w-4 h-4 ${
-          star <= rating ? 'text-yellow-400 fill-current' : 'text-gray-300'
-        }`}
-        fill={star <= rating ? 'currentColor' : 'none'}
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={1.5}
-          d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"
-        />
-      </svg>
-    ));
+  // Calculate rating distribution
+  const getRatingDistribution = () => {
+    const distribution = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    
+    reviews.forEach(review => {
+      const rating = Math.floor(review.rating);
+      if (rating >= 1 && rating <= 5) {
+        distribution[rating]++;
+      }
+    });
+
+    return distribution;
   };
 
-  return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[80vh] flex flex-col">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-gray-200">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900">
-              {filterRating ? `${filterRating} Star Reviews` : 'All Reviews'}
-            </h2>
-            <p className="text-sm text-gray-600 mt-1">
-              {filteredReviews.length} {filteredReviews.length === 1 ? 'review' : 'reviews'}
-            </p>
+  const distribution = getRatingDistribution();
+  const totalReviews = reviews.length;
+
+  // Calculate average rating
+  const averageRating = totalReviews > 0
+    ? (reviews.reduce((sum, review) => sum + review.rating, 0) / totalReviews).toFixed(1)
+    : 0;
+
+  const getPercentage = (count) => {
+    if (totalReviews === 0) return 0;
+    return Math.round((count / totalReviews) * 100);
+  };
+
+  const RatingBar = ({ stars, count }) => {
+    const percentage = getPercentage(count);
+
+    return (
+      <button
+        onClick={() => onFilterByRating(stars)}
+        onMouseEnter={() => setHoveredRating(stars)}
+        onMouseLeave={() => setHoveredRating(null)}
+        className="flex items-center gap-3 w-full hover:bg-gray-50 p-2 rounded-lg transition-colors relative group"
+      >
+        {/* Star Label */}
+        <span className="text-sm font-medium text-gray-700 w-12">
+          {stars} {stars === 1 ? 'star' : 'stars'}
+        </span>
+
+        {/* Progress Bar */}
+        <div className="flex-1 relative">
+          <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+            <div
+              className="bg-yellow-400 h-full transition-all duration-300"
+              style={{ width: `${percentage}%` }}
+            />
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-          >
-            <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        {/* Reviews List */}
-        <div className="flex-1 overflow-y-auto p-6">
-          {filteredReviews.length === 0 ? (
-            <div className="text-center py-12">
-              <svg className="w-16 h-16 mx-auto text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
-              </svg>
-              <p className="text-gray-600">No reviews with this rating yet</p>
-            </div>
-          ) : (
-            <div className="space-y-6">
-              {filteredReviews.map((review, index) => (
-                <div
-                  key={index}
-                  className="border-b border-gray-200 pb-6 last:border-0 last:pb-0"
-                >
-                  {/* Review Header */}
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-3">
-                      {/* Avatar */}
-                      <div className="w-10 h-10 bg-pink-600 rounded-full flex items-center justify-center text-white font-bold">
-                        {(review.reviewerName || 'A')[0].toUpperCase()}
-                      </div>
-                      <div>
-                        <p className="font-semibold text-gray-900">
-                          {review.reviewerName || 'Anonymous'}
-                        </p>
-                        <div className="flex items-center gap-1 mt-1">
-                          {renderStars(review.rating)}
-                        </div>
-                      </div>
-                    </div>
-                    <span className="text-sm text-gray-500">
-                      {review.date ? new Date(review.date).toLocaleDateString() : 'Recent'}
-                    </span>
-                  </div>
-
-                  {/* Review Comment */}
-                  <p className="text-gray-700 leading-relaxed pl-13">
-                    {review.comment}
-                  </p>
-                </div>
-              ))}
+          
+          {/* Tooltip on hover */}
+          {hoveredRating === stars && (
+            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-900 text-white text-xs rounded-lg shadow-lg whitespace-nowrap z-10">
+              <div className="text-center">
+                <p className="font-semibold">{percentage}% ({count} reviews)</p>
+                <p className="text-gray-300">{count} of {totalReviews} total</p>
+              </div>
+              {/* Arrow */}
+              <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900" />
             </div>
           )}
         </div>
 
-        {/* Footer */}
-        <div className="p-6 border-t border-gray-200">
-          <button
-            onClick={onClose}
-            className="w-full px-6 py-3 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-colors font-medium"
-          >
-            Close
-          </button>
+        {/* Count */}
+        <span className="text-sm text-gray-600 w-16 text-right">
+          {count}
+        </span>
+
+        {/* Click indicator */}
+        <svg className="w-4 h-4 text-gray-400 group-hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    );
+  };
+
+  return (
+    <div className="bg-white rounded-lg border border-gray-200 p-6">
+      <h3 className="text-lg font-bold text-gray-900 mb-4">Rating Breakdown</h3>
+      
+      {/* Overall Rating */}
+      <div className="flex items-center gap-4 mb-6 pb-6 border-b border-gray-200">
+        <div className="text-center">
+          <p className="text-5xl font-bold text-gray-900">{averageRating}</p>
+          <div className="flex items-center gap-1 mt-2">
+            {[1, 2, 3, 4, 5].map((star) => (
+              <svg
+                key={star}
+                className={`w-5 h-5 ${
+                  star <= Math.round(parseFloat(averageRating))
+                    ? 'text-yellow-400 fill-current'
+                    : 'text-gray-300'
+                }`}
+                fill={star <= Math.round(parseFloat(averageRating)) ? 'currentColor' : 'none'}
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={1.5}
+                  d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"
+                />
+              </svg>
+            ))}
+          </div>
+          <p className="text-sm text-gray-600 mt-1">{totalReviews} reviews</p>
         </div>
+
+        <div className="flex-1">
+          <p className="text-sm text-gray-600 mb-2">Click on a rating to see reviews</p>
+        </div>
+      </div>
+
+      {/* Rating Bars (5 to 1) */}
+      <div className="space-y-2">
+        {[5, 4, 3, 2, 1].map((stars) => (
+          <RatingBar key={stars} stars={stars} count={distribution[stars]} />
+        ))}
       </div>
     </div>
   );
 };
 
-export default ReviewsModal;
+export default RatingBreakdown;

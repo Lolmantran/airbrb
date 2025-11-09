@@ -6,6 +6,8 @@ import BookingStatusCard from '../components/listings/BookingStatusCard';
 import BookingForm from '../components/listings/BookingForm';
 import ReviewForm from '../components/listings/ReviewForm';
 import StarRating from '../components/listings/StarRating';
+import RatingBreakdown from '../components/listings/RatingBreakdown';
+import ReviewsModal from '../components/listings/ReviewsModal';
 import Toast from '../components/common/Toast';
 import { calculateNights } from '../services/helper';
 
@@ -19,6 +21,8 @@ const ListingDetail = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [reviewsModalOpen, setReviewsModalOpen] = useState(false);
+  const [selectedRatingFilter, setSelectedRatingFilter] = useState(null);
 
   const isLoggedIn = !!localStorage.getItem('token');
   
@@ -84,6 +88,11 @@ const ListingDetail = () => {
     } catch (err) {
       throw new Error(err.message || 'Failed to submit review');
     }
+  };
+
+  const handleFilterByRating = (rating) => {
+    setSelectedRatingFilter(rating);
+    setReviewsModalOpen(true);
   };
 
   if (isLoading) {
@@ -243,17 +252,38 @@ const ListingDetail = () => {
             )}
           </div>
 
+          {/* Rating Breakdown - NEW */}
+          {reviews.length > 0 && (
+            <RatingBreakdown
+              reviews={reviews}
+              onFilterByRating={handleFilterByRating}
+            />
+          )}
+
           {/* Reviews Section */}
           <div className="bg-white rounded-lg shadow-md p-6">
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
-              Reviews ({reviews.length})
-            </h2>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-2xl font-bold text-gray-900">
+                Reviews ({reviews.length})
+              </h2>
+              {reviews.length > 0 && (
+                <button
+                  onClick={() => {
+                    setSelectedRatingFilter(null);
+                    setReviewsModalOpen(true);
+                  }}
+                  className="text-pink-600 hover:text-pink-700 font-medium text-sm"
+                >
+                  View All
+                </button>
+              )}
+            </div>
             
             {reviews.length === 0 ? (
               <p className="text-gray-600">No reviews yet. Be the first to review!</p>
             ) : (
               <div className="space-y-4">
-                {reviews.map((review, index) => (
+                {reviews.slice(0, 3).map((review, index) => (
                   <div key={index} className="border-b border-gray-200 pb-4 last:border-0">
                     <div className="flex items-center gap-2 mb-2">
                       <StarRating rating={review.rating} showCount={false} />
@@ -264,6 +294,17 @@ const ListingDetail = () => {
                     <p className="text-gray-700">{review.comment}</p>
                   </div>
                 ))}
+                {reviews.length > 3 && (
+                  <button
+                    onClick={() => {
+                      setSelectedRatingFilter(null);
+                      setReviewsModalOpen(true);
+                    }}
+                    className="text-pink-600 hover:text-pink-700 font-medium text-sm"
+                  >
+                    Show all {reviews.length} reviews →
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -287,6 +328,14 @@ const ListingDetail = () => {
           )}
         </div>
       </div>
+
+      {/* Reviews Modal */}
+      <ReviewsModal
+        isOpen={reviewsModalOpen}
+        onClose={() => setReviewsModalOpen(false)}
+        reviews={reviews}
+        filterRating={selectedRatingFilter}
+      />
     </div>
   );
 };

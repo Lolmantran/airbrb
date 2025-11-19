@@ -71,24 +71,24 @@ const ProfitsGraph = ({ listings, allBookings }) => {
       let currentDate = new Date(checkInDate);
       let nightsAdded = 0;
       
-     while (currentDate < checkOutDate) {
+      while (currentDate < checkOutDate) {
         const daysAgo = Math.floor((today - currentDate) / (1000 * 60 * 60 * 24));
         
         // Count if within last 30 days (past or near future)
         if (daysAgo >= 0 && daysAgo <= 30) {
-            dailyProfits[daysAgo] += pricePerNight;
-            nightsAdded++;
+          dailyProfits[daysAgo] += pricePerNight;
+          nightsAdded++;
 
         } 
         // Count far-future bookings on "day 0" (today) as committed future income
         else if (daysAgo < 0) {
-            dailyProfits[0] += pricePerNight;
-            nightsAdded++;
+          dailyProfits[0] += pricePerNight;
+          nightsAdded++;
   
         }
         
         currentDate.setDate(currentDate.getDate() + 1);
-    }
+      }
       
 
     });

@@ -32,9 +32,9 @@ function App() {
                 } 
               />
               <Route path="/hosted-listings/:id/bookings" element={
-              <ProtectedRoute>
-                <ManageBookings />
-              </ProtectedRoute>
+                <ProtectedRoute>
+                  <ManageBookings />
+                </ProtectedRoute>
               } />
               <Route 
                 path="/create-listing" 

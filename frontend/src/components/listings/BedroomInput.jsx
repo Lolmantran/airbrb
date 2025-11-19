@@ -64,29 +64,29 @@ const BedroomInput = ({ bedrooms, setBedrooms }) => {
                   value={bed.type}
                   onChange={(e) => updateBed(bedroomIndex, bedIndex, 'type', e.target.value)}
                   className='flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500'
+                >
+                  <option value="Single">Single</option>
+                  <option value="Double">Double</option>
+                  <option value="Queen">Queen</option>
+                  <option value="King">King</option>
+                </select>
+                <input
+                  type="number"
+                  min="1"
+                  value={bed.count}
+                  onChange={(e) => updateBed(bedroomIndex, bedIndex, 'count', parseInt(e.target.value) || 1)}
+                  className="w-20 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500"
+                  placeholder="Count"
+                />
+                {bedroom.beds.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => removeBed(bedroomIndex, bedIndex)}
+                    className='text-red-600 hover:text-red-800 text-sm'
                   >
-                    <option value="Single">Single</option>
-                    <option value="Double">Double</option>
-                    <option value="Queen">Queen</option>
-                    <option value="King">King</option>
-                  </select>
-                  <input
-                    type="number"
-                    min="1"
-                    value={bed.count}
-                    onChange={(e) => updateBed(bedroomIndex, bedIndex, 'count', parseInt(e.target.value) || 1)}
-                    className="w-20 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-pink-500"
-                    placeholder="Count"
-                  />
-                  {bedroom.beds.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => removeBed(bedroomIndex, bedIndex)}
-                      className='text-red-600 hover:text-red-800 text-sm'
-                    >
                       ✕
-                    </button>
-                  )}
+                  </button>
+                )}
               </div>
             ))}
             <button

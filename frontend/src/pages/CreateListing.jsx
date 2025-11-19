@@ -245,7 +245,7 @@ const CreateListing = () => {
               </a>
             </div>
             <p className="text-xs text-gray-500 mt-3">
-               <strong>Tip:</strong> Download the example JSON file to see the correct format
+              <strong>Tip:</strong> Download the example JSON file to see the correct format
             </p>
           </div>
         </div>

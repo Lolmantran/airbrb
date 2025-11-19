@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { listings, bookings, reviews as reviewsApi } from '../services/api';
 import ImageGallery from '../components/listings/ImageGallery';
 import BookingStatusCard from '../components/listings/BookingStatusCard';
@@ -14,7 +14,6 @@ import { calculateNights } from '../services/helper';
 const ListingDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
   
   const [listing, setListing] = useState(null);
   const [userBookings, setUserBookings] = useState([]);
@@ -25,11 +24,6 @@ const ListingDetail = () => {
   const [selectedRatingFilter, setSelectedRatingFilter] = useState(null);
 
   const isLoggedIn = !!localStorage.getItem('token');
-  
-  // Check if user came from search with date range
-  const searchCheckIn = searchParams.get('checkIn');
-  const searchCheckOut = searchParams.get('checkOut');
-  const hasSearchDates = searchCheckIn && searchCheckOut;
 
   useEffect(() => {
     fetchListingDetails();
@@ -136,20 +130,6 @@ const ListingDetail = () => {
   const allImages = [listing.thumbnail];
   if (listing.metadata?.images) {
     allImages.push(...listing.metadata.images);
-  }
-
-  // Calculate price display for header (based on search)
-  let priceDisplay = {
-    amount: listing.price,
-    label: 'per night'
-  };
-
-  if (hasSearchDates) {
-    const nights = calculateNights(searchCheckIn, searchCheckOut);
-    priceDisplay = {
-      amount: listing.price * nights,
-      label: `total for ${nights} night${nights !== 1 ? 's' : ''}`
-    };
   }
 
   // Get accepted bookings for review form

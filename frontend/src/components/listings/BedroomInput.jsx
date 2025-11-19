@@ -1,5 +1,3 @@
-import React from 'react'
-import { useState } from 'react';
 const BedroomInput = ({ bedrooms, setBedrooms }) => {
   const addBedroom = () => {
     setBedrooms([

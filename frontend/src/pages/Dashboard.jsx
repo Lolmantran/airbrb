@@ -33,6 +33,7 @@ const Dashboard = () => {
             const detailResponse = await listings.getById(listing.id);
             return { ...listing, ...detailResponse.listing };
           } catch (err) {
+            console.log(err.message);
             return listing;
           }
         })

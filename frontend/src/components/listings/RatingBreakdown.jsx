@@ -1,5 +1,61 @@
 import { useState } from 'react';
 
+// Move RatingBar component outside (before RatingBreakdown)
+const RatingBar = ({ stars, count, totalReviews, onFilterByRating, hoveredRating, setHoveredRating }) => {
+  const getPercentage = (count, total) => {
+    if (total === 0) return 0;
+    return Math.round((count / total) * 100);
+  };
+
+  const percentage = getPercentage(count, totalReviews);
+
+  return (
+    <button
+      onClick={() => onFilterByRating(stars)}
+      onMouseEnter={() => setHoveredRating(stars)}
+      onMouseLeave={() => setHoveredRating(null)}
+      className="flex items-center gap-3 w-full hover:bg-gray-50 p-2 rounded-lg transition-colors relative group"
+    >
+      {/* Star Label */}
+      <span className="text-sm font-medium text-gray-700 w-12">
+        {stars} {stars === 1 ? 'star' : 'stars'}
+      </span>
+
+      {/* Progress Bar */}
+      <div className="flex-1 relative">
+        <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+          <div
+            className="bg-yellow-400 h-full transition-all duration-300"
+            style={{ width: `${percentage}%` }}
+          />
+        </div>
+        
+        {/* Tooltip on hover */}
+        {hoveredRating === stars && (
+          <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-900 text-white text-xs rounded-lg shadow-lg whitespace-nowrap z-10">
+            <div className="text-center">
+              <p className="font-semibold">{percentage}% ({count} reviews)</p>
+              <p className="text-gray-300">{count} of {totalReviews} total</p>
+            </div>
+            {/* Arrow */}
+            <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900" />
+          </div>
+        )}
+      </div>
+
+      {/* Count */}
+      <span className="text-sm text-gray-600 w-16 text-right">
+        {count}
+      </span>
+
+      {/* Click indicator */}
+      <svg className="w-4 h-4 text-gray-400 group-hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+  );
+};
+
 const RatingBreakdown = ({ reviews, onFilterByRating }) => {
   const [hoveredRating, setHoveredRating] = useState(null);
 
@@ -24,61 +80,6 @@ const RatingBreakdown = ({ reviews, onFilterByRating }) => {
   const averageRating = totalReviews > 0
     ? (reviews.reduce((sum, review) => sum + review.rating, 0) / totalReviews).toFixed(1)
     : 0;
-
-  const getPercentage = (count) => {
-    if (totalReviews === 0) return 0;
-    return Math.round((count / totalReviews) * 100);
-  };
-
-  const RatingBar = ({ stars, count }) => {
-    const percentage = getPercentage(count);
-
-    return (
-      <button
-        onClick={() => onFilterByRating(stars)}
-        onMouseEnter={() => setHoveredRating(stars)}
-        onMouseLeave={() => setHoveredRating(null)}
-        className="flex items-center gap-3 w-full hover:bg-gray-50 p-2 rounded-lg transition-colors relative group"
-      >
-        {/* Star Label */}
-        <span className="text-sm font-medium text-gray-700 w-12">
-          {stars} {stars === 1 ? 'star' : 'stars'}
-        </span>
-
-        {/* Progress Bar */}
-        <div className="flex-1 relative">
-          <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
-            <div
-              className="bg-yellow-400 h-full transition-all duration-300"
-              style={{ width: `${percentage}%` }}
-            />
-          </div>
-          
-          {/* Tooltip on hover */}
-          {hoveredRating === stars && (
-            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-2 bg-gray-900 text-white text-xs rounded-lg shadow-lg whitespace-nowrap z-10">
-              <div className="text-center">
-                <p className="font-semibold">{percentage}% ({count} reviews)</p>
-                <p className="text-gray-300">{count} of {totalReviews} total</p>
-              </div>
-              {/* Arrow */}
-              <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900" />
-            </div>
-          )}
-        </div>
-
-        {/* Count */}
-        <span className="text-sm text-gray-600 w-16 text-right">
-          {count}
-        </span>
-
-        {/* Click indicator */}
-        <svg className="w-4 h-4 text-gray-400 group-hover:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-        </svg>
-      </button>
-    );
-  };
 
   return (
     <div className="bg-white rounded-lg border border-gray-200 p-6">
@@ -121,7 +122,15 @@ const RatingBreakdown = ({ reviews, onFilterByRating }) => {
       {/* Rating Bars (5 to 1) */}
       <div className="space-y-2">
         {[5, 4, 3, 2, 1].map((stars) => (
-          <RatingBar key={stars} stars={stars} count={distribution[stars]} />
+          <RatingBar 
+            key={stars} 
+            stars={stars} 
+            count={distribution[stars]}
+            totalReviews={totalReviews}
+            onFilterByRating={onFilterByRating}
+            hoveredRating={hoveredRating}
+            setHoveredRating={setHoveredRating}
+          />
         ))}
       </div>
     </div>

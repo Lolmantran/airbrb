@@ -101,7 +101,10 @@ Component tests have been written for critical UI components to ensure they func
 
 ## End-to-End Testing
 ## UI Testing
-
+/* eslint-disable no-undef */
+we have to add this line at the head of UI test because eslint can not define Cypress
+error  'cy' is not defined
+error  'Cypress' is not defined  
 ### Test Location
 `frontend/cypress/e2e/admin-happy-path.cy.js`
 

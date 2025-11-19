@@ -1,3 +1,4 @@
+/* eslint-disable no-undef */
 describe('Admin Happy Path', () => {
   const timestamp = Date.now();
   const testUser = {

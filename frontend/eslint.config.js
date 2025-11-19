@@ -51,24 +51,4 @@ export default [
       "react/prop-types": "off",
     },
   },
-  // Cypress-specific configuration
-  {
-    files: ["cypress/**/*.{js,jsx}", "**/*.cy.{js,jsx}"],
-    ...cypress.configs.recommended,
-    languageOptions: {
-      globals: {
-        ...globals.browser,
-        cy: "readonly",
-        Cypress: "readonly",
-        describe: "readonly",
-        it: "readonly",
-        beforeEach: "readonly",
-        afterEach: "readonly",
-        before: "readonly",
-        after: "readonly",
-        expect: "readonly",
-        context: "readonly",
-      },
-    },
-  },
 ];

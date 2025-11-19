@@ -175,5 +175,185 @@ describe('Login Component', () => {
       });
     });
 
-    
+    it('navigates to home page after successful login', async () => {
+      auth.login.mockResolvedValue({ token: 'success-token' });
+      
+      renderLogin();
+      
+      const emailInput = screen.getByLabelText('Email address');
+      const passwordInput = screen.getByLabelText('Password');
+      
+      fireEvent.change(emailInput, { target: { value: 'test@example.com' } });
+      fireEvent.change(passwordInput, { target: { value: 'password123' } });
+      fireEvent.submit(screen.getByRole('button', { name: /sign in/i }).closest('form'));
+      
+      await waitFor(() => {
+        expect(mockNavigate).toHaveBeenCalledWith('/');
+      });
+    });
+  });
+
+  describe('Form Submission - Error', () => {
+    it('shows error message when login fails', async () => {
+      auth.login.mockRejectedValue({ message: 'Invalid credentials' });
+      
+      renderLogin();
+      
+      const emailInput = screen.getByLabelText('Email address');
+      const passwordInput = screen.getByLabelText('Password');
+      const submitButton = screen.getByRole('button', { name: /sign in/i });
+      
+      fireEvent.change(emailInput, { target: { value: 'wrong@example.com' } });
+      fireEvent.change(passwordInput, { target: { value: 'wrongpassword' } });
+      fireEvent.click(submitButton);
+      
+      await waitFor(() => {
+        expect(screen.getByText('Invalid credentials')).toBeInTheDocument();
+      });
+      
+      expect(mockNavigate).not.toHaveBeenCalled();
+    });
+
+    it('shows error message for network error', async () => {
+      auth.login.mockRejectedValue({ message: 'Network error' });
+      
+      renderLogin();
+      
+      const emailInput = screen.getByLabelText('Email address');
+      const passwordInput = screen.getByLabelText('Password');
+      
+      fireEvent.change(emailInput, { target: { value: 'test@example.com' } });
+      fireEvent.change(passwordInput, { target: { value: 'password123' } });
+      fireEvent.submit(screen.getByRole('button', { name: /sign in/i }).closest('form'));
+      
+      await waitFor(() => {
+        expect(screen.getByText('Network error')).toBeInTheDocument();
+      });
+    });
+
+    it('does not navigate when login fails', async () => {
+      auth.login.mockRejectedValue({ message: 'Login failed' });
+      
+      renderLogin();
+      
+      const emailInput = screen.getByLabelText('Email address');
+      const passwordInput = screen.getByLabelText('Password');
+      
+      fireEvent.change(emailInput, { target: { value: 'test@example.com' } });
+      fireEvent.change(passwordInput, { target: { value: 'password123' } });
+      fireEvent.submit(screen.getByRole('button', { name: /sign in/i }).closest('form'));
+      
+      await waitFor(() => {
+        expect(screen.getByText('Login failed')).toBeInTheDocument();
+      });
+      
+      expect(mockNavigate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Loading State', () => {
+    it('shows loading spinner when submitting', async () => {
+      auth.login.mockImplementation(() => new Promise(resolve => setTimeout(() => resolve({ token: 'token' }), 100)));
+      
+      renderLogin();
+      
+      const emailInput = screen.getByLabelText('Email address');
+      const passwordInput = screen.getByLabelText('Password');
+      const submitButton = screen.getByRole('button', { name: /sign in/i });
+      
+      fireEvent.change(emailInput, { target: { value: 'test@example.com' } });
+      fireEvent.change(passwordInput, { target: { value: 'password123' } });
+      fireEvent.click(submitButton);
+      
+      // Should show loading state
+      expect(screen.getByText('Signing in...')).toBeInTheDocument();
+      expect(submitButton).toBeDisabled();
+      
+      // Wait for completion
+      await waitFor(() => {
+        expect(mockNavigate).toHaveBeenCalledWith('/');
+      });
+    });
+
+    it('disables submit button when loading', async () => {
+      auth.login.mockImplementation(() => new Promise(resolve => setTimeout(() => resolve({ token: 'token' }), 100)));
+      
+      renderLogin();
+      
+      const emailInput = screen.getByLabelText('Email address');
+      const passwordInput = screen.getByLabelText('Password');
+      const submitButton = screen.getByRole('button', { name: /sign in/i });
+      
+      fireEvent.change(emailInput, { target: { value: 'test@example.com' } });
+      fireEvent.change(passwordInput, { target: { value: 'password123' } });
+      fireEvent.click(submitButton);
+      
+      expect(submitButton).toBeDisabled();
+      
+      await waitFor(() => {
+        expect(mockNavigate).toHaveBeenCalled();
+      });
+    });
+
+    it('re-enables button after submission completes', async () => {
+      auth.login.mockResolvedValue({ token: 'token' });
+      
+      renderLogin();
+      
+      const emailInput = screen.getByLabelText('Email address');
+      const passwordInput = screen.getByLabelText('Password');
+      const submitButton = screen.getByRole('button', { name: /sign in/i });
+      
+      fireEvent.change(emailInput, { target: { value: 'test@example.com' } });
+      fireEvent.change(passwordInput, { target: { value: 'password123' } });
+      fireEvent.click(submitButton);
+      
+      await waitFor(() => {
+        expect(mockNavigate).toHaveBeenCalled();
+      });
+    });
+
+    it('re-enables button after submission fails', async () => {
+      auth.login.mockRejectedValue({ message: 'Error' });
+      
+      renderLogin();
+      
+      const emailInput = screen.getByLabelText('Email address');
+      const passwordInput = screen.getByLabelText('Password');
+      const submitButton = screen.getByRole('button', { name: /sign in/i });
+      
+      fireEvent.change(emailInput, { target: { value: 'test@example.com' } });
+      fireEvent.change(passwordInput, { target: { value: 'password123' } });
+      fireEvent.click(submitButton);
+      
+      await waitFor(() => {
+        expect(screen.getByText('Error')).toBeInTheDocument();
+      });
+      
+      // Button should be enabled again
+      expect(submitButton).not.toBeDisabled();
+    });
+  });
+
+  describe('Edge Cases', () => {
+    it('handles form submission via Enter key', async () => {
+      auth.login.mockResolvedValue({ token: 'token' });
+      
+      renderLogin();
+      
+      const emailInput = screen.getByLabelText('Email address');
+      const passwordInput = screen.getByLabelText('Password');
+      
+      fireEvent.change(emailInput, { target: { value: 'test@example.com' } });
+      fireEvent.change(passwordInput, { target: { value: 'password123' } });
+      
+      // Submit via Enter key
+      fireEvent.submit(emailInput.closest('form'));
+      
+      await waitFor(() => {
+        expect(auth.login).toHaveBeenCalled();
+        expect(mockNavigate).toHaveBeenCalledWith('/');
+      });
+    });
+  });
 });

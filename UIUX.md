@@ -358,3 +358,122 @@ This document explains the design choices made in the AirBrB application to make
 **Multi-Step Forms:**
 
 Creating a listing happens in sections:
+1. Basic info (title, address, price)
+2. Property details (bedrooms, bathrooms)
+3. Amenities (WiFi, kitchen, etc.)
+4. Photos
+
+**Why This Helps:**
+- Less overwhelming
+- Focus on one thing at a time
+- Higher completion rate
+
+**Modals for Complex Actions:**
+- Publish listing opens a popup for dates
+- Delete opens a confirmation popup
+- Keeps main page simple
+
+---
+
+## 13. Feedback
+
+### Letting Users Know What's Happening
+
+**Button Hover Effects:**
+```jsx
+<button className="
+  bg-pink-600
+  hover:bg-pink-700    // Gets darker when hovering
+  active:scale-95      // Shrinks slightly when clicking
+">
+```
+
+**Loading Indicators:**
+```jsx
+{isLoading ? (
+  <div>
+    <div className="animate-spin">⟳</div>
+    <span>Loading...</span>
+  </div>
+) : (
+  <Content />
+)}
+```
+
+**Card Hover:**
+- Cards lift up slightly when you hover over them
+- Cursor changes to pointer
+- Shows it's clickable
+
+**Why This Helps:**
+- Users know the app is responding
+- Clear what can be clicked
+- Feels interactive and alive
+
+---
+
+## 14. Navigation
+
+### Easy to Get Around
+
+**Top Navigation Bar:**
+- Logo (goes to home page)
+- "All listings" link
+- "My listings" link (when logged in)
+- Login/Signup or Logout button
+
+**Always Visible:**
+- Navigation bar sticks to top of page
+- Can always access main pages
+
+**Back Buttons:**
+- On listing details page
+- Easy to return to previous page
+
+**Why This Helps:**
+- Never lost in the app
+- Can always get to main sections
+- Quick navigation
+
+---
+
+## 15. Forms
+
+### Easy to Fill Out
+
+**Logical Order:**
+
+Registration form:
+1. Name
+2. Email
+3. Password
+4. Confirm Password
+
+Listing form:
+1. Title
+2. Address
+3. Price
+4. Property details
+5. Amenities
+
+**Correct Input Types:**
+```jsx
+<input type="email" />      // Shows email keyboard on phone
+<input type="number" />     // Shows number keyboard on phone
+<input type="date" />       // Shows date picker
+```
+
+**Clear Labels:**
+```jsx
+<label>Price per Night *</label>
+<input type="number" placeholder="e.g., 150" />
+```
+
+**Required Fields Marked:**
+- Asterisk (*) shows what's required
+- Makes it clear what must be filled
+
+**Why This Helps:**
+- Less thinking required
+- Right keyboard on mobile
+- Clear what's needed

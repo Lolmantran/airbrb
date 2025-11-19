@@ -134,8 +134,6 @@ const ProfitsGraph = ({ listings, allBookings }) => {
     // }
     
     // });
-    
-    
     // Reverse arrays so 30 days ago is on the left, today is on the right
     return {
       labels: labels.reverse(),

@@ -169,7 +169,112 @@ describe('Admin Happy Path', () => {
     // Verify listing is published
     cy.contains('Published', { timeout: 10000 }).should('be.visible');
 
+    // ============================================
+    // 5. UNPUBLISH A LISTING SUCCESSFULLY
+    // ============================================
+    cy.log('Step 5: Unpublish the listing');
     
+    cy.wait(500);
+    
+    // Click unpublish button
+    cy.contains(testListing.updatedTitle)
+      .closest('.bg-white')
+      .within(() => {
+        cy.contains('button', 'Unpublish').click();
+      });
+    
+    // Wait for unpublish to complete
+    cy.wait(1000);
+    
+    // Verify listing is unpublished - check for Publish button instead
+    cy.contains(testListing.updatedTitle)
+      .closest('.bg-white')
+      .within(() => {
+        cy.contains('button', 'Publish').should('be.visible');
+      });
+
+    // Re-publish for booking test
+    cy.log('Re-publishing listing for booking test');
+    
+    cy.contains(testListing.updatedTitle)
+      .closest('.bg-white')
+      .within(() => {
+        cy.contains('button', 'Publish').click();
+      });
+    
+    cy.wait(500);
+    
+    cy.get('input[type="date"]').first().clear().type('2025-12-01');
+    cy.get('input[type="date"]').last().clear().type('2025-12-31');
+    cy.contains('button', 'Publish Listing').click();
+    
+    // Wait for publish to complete
+    cy.wait(1000);
+
+    // ============================================
+    // 6. MAKE A BOOKING SUCCESSFULLY
+    // ============================================
+    cy.log('Step 6: Make a booking');
+    
+    // Navigate to all listings page
+    cy.contains('All listings').click();
+    cy.url().should('eq', Cypress.config().baseUrl + '/');
+    
+    // Wait for listings to load
+    cy.wait(1000);
+    
+    // Find and click on the listing
+    cy.contains(testListing.updatedTitle, { timeout: 10000 }).click();
+    cy.url().should('include', '/listing/');
+    
+    // Wait for listing details to load
+    cy.wait(500);
+    
+    // Fill in booking dates
+    cy.get('input[type="date"]').first().clear().type('2025-12-10');
+    cy.get('input[type="date"]').last().clear().type('2025-12-15');
+    
+    // Submit booking
+    cy.contains('button', 'Book Now').click();
+
+    // ============================================
+    // 7. LOGOUT SUCCESSFULLY
+    // ============================================
+    cy.log('Step 7: Logout from the application');
+    
+    cy.wait(500);
+    
+    // Click logout button
+    cy.contains('button', 'Logout').click();
+    
+    // Verify logout - should see login/register links
+    cy.contains('Login', { timeout: 5000 }).should('be.visible');
+    cy.contains('Sign Up').should('be.visible');
+    cy.contains('button', 'Logout').should('not.exist');
+
+    // ============================================
+    // 8. LOGIN BACK SUCCESSFULLY
+    // ============================================
+    cy.log('Step 8: Login back into the application');
+    
+    // Navigate to login page
+    cy.contains('Login').click();
+    cy.url().should('include', '/login');
+    
+    // Fill in login credentials
+    cy.get('input[name="email"]').type(testUser.email);
+    cy.get('input[name="password"]').type(testUser.password);
+    
+    // Submit login
+    cy.contains('button', 'Sign in').click();
+    
+    // Verify successful login
+    cy.url({ timeout: 10000 }).should('eq', Cypress.config().baseUrl + '/');
+    cy.contains('button', 'Logout').should('be.visible');
+    
+    // Verify user can see their listings
+    cy.contains('My listings').click();
+    cy.url().should('include', '/hosted-listings');
     cy.contains(testListing.updatedTitle, { timeout: 10000 }).should('be.visible');
   });
 });

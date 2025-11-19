@@ -178,3 +178,183 @@ This document explains the design choices made in the AirBrB application to make
 <button>Edit</button>
 <button>Publish</button>
 <button>Delete</button>
+```
+
+**Search Features:**
+- Filter by location
+- Filter by dates
+- Filter by price
+- Filter by property type
+
+**Why This Helps:**
+- Less clicking required
+- Common tasks are fast
+- Users can find things quickly
+
+---
+
+## 7. Clean Design
+
+### Simple and Uncluttered
+
+**Listing Cards Show Only Essential Info:**
+- Photo (large and clear)
+- Title
+- Location
+- Star rating
+- Price per night
+
+**Lots of Space:**
+- Padding inside cards: 24px
+- Space between sections: 24px
+- Makes content easier to read
+
+**Limited Colors:**
+- Pink for brand and actions
+- Grays for text
+- Green/Yellow/Red for status
+
+**Why This Helps:**
+- Easy to focus on content
+- Not overwhelming
+- Looks professional
+
+---
+
+## 8. Error Messages
+
+### Clear, Helpful Messages
+
+**Success Notifications:**
+```jsx
+<Toast message="Listing created successfully!" type="success" />
+```
+- Green background
+- Shows for 5 seconds
+- Can be closed manually
+
+**Error Notifications:**
+```jsx
+<Toast message="Failed to create listing. Please try again." type="error" />
+```
+- Red background
+- Clear explanation
+- Suggests what to do next
+
+**Empty States:**
+```jsx
+{listings.length === 0 && (
+  <div>
+    <p>No listings yet</p>
+    <p>Create your first listing to get started</p>
+    <button>Create New Listing</button>
+  </div>
+)}
+```
+
+**Why This Helps:**
+- Users know what happened
+- Clear next steps
+- Friendly guidance
+
+---
+
+## 9. Colors
+
+### Why We Chose These Colors
+
+**Pink (Main Color):**
+- Friendly and welcoming
+- Good for a hospitality app
+- Different from competitors
+
+**Green (Success):**
+- Means "approved" or "good"
+- Used for accepted bookings
+- Positive feeling
+
+**Yellow (Warning):**
+- Means "wait" or "in progress"
+- Used for pending bookings
+- Draws attention
+
+**Red (Error/Delete):**
+- Means "stop" or "danger"
+- Used for errors and delete buttons
+- Makes users careful
+
+**Gray Scale:**
+- Main text: Dark gray (easy to read)
+- Less important text: Medium gray
+- Backgrounds: Light gray
+- Borders: Lighter gray
+
+**Why This Helps:**
+- Colors have meaning users understand
+- Easy to scan status at a glance
+- Looks professional and trustworthy
+
+---
+
+## 10. Mobile-Friendly
+
+### Works on All Screen Sizes
+
+**Responsive Layout:**
+```jsx
+// On mobile: 1 column
+// On tablet: 2 columns
+// On desktop: 3 columns
+<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+```
+
+**Text Sizes Adjust:**
+```jsx
+<h1 className="text-2xl md:text-3xl lg:text-4xl">
+```
+
+**Buttons Are Big Enough for Fingers:**
+- Minimum 44x44 pixels
+- Easy to tap on phones
+
+**Why This Helps:**
+- Works on phones, tablets, and computers
+- No zooming or horizontal scrolling needed
+- Touch-friendly on mobile devices
+
+---
+
+## 11. Visual Grouping
+
+### Related Things Look Related
+
+**Information Grouped in Boxes:**
+```jsx
+<div className="bg-gray-50 rounded-lg p-4">
+  <h3>Property Details</h3>
+  <div>Bedrooms: 2</div>
+  <div>Bathrooms: 1</div>
+  <div>Property Type: Apartment</div>
+</div>
+```
+
+**Consistent Card Style:**
+- All cards have same border
+- Same shadow
+- Same rounded corners
+- Same padding
+
+**Why This Helps:**
+- Easy to see what belongs together
+- Organized appearance
+- Faster to find information
+
+---
+
+## 12. Showing Information Gradually
+
+### Not Overwhelming Users
+
+**Multi-Step Forms:**
+
+Creating a listing happens in sections:

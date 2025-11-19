@@ -69,7 +69,6 @@ const ProfitsGraph = ({ listings, allBookings }) => {
       
       // Distribute profit across each night of the stay
       let currentDate = new Date(checkInDate);
-      let nightsAdded = 0;
       
       while (currentDate < checkOutDate) {
         const daysAgo = Math.floor((today - currentDate) / (1000 * 60 * 60 * 24));
@@ -77,13 +76,11 @@ const ProfitsGraph = ({ listings, allBookings }) => {
         // Count if within last 30 days (past or near future)
         if (daysAgo >= 0 && daysAgo <= 30) {
           dailyProfits[daysAgo] += pricePerNight;
-          nightsAdded++;
 
         } 
         // Count far-future bookings on "day 0" (today) as committed future income
         else if (daysAgo < 0) {
           dailyProfits[0] += pricePerNight;
-          nightsAdded++;
   
         }
         
@@ -93,47 +90,6 @@ const ProfitsGraph = ({ listings, allBookings }) => {
 
     });
     
-    // acceptedBookings.forEach(booking => {
-    // 
-    
-    // // Check if booking has required fields
-    // if (!booking.dateRange || !booking.dateRange.start || !booking.dateRange.end) {
-    //   
-    //     return;
-    // }
-    
-    // const checkInDate = new Date(booking.dateRange.start);
-    // const checkOutDate = new Date(booking.dateRange.end);
-    // checkInDate.setHours(0, 0, 0, 0);
-    // checkOutDate.setHours(0, 0, 0, 0);
-    
-    // const totalPrice = booking.totalPrice || 0;
-    // const nights = Math.ceil((checkOutDate - checkInDate) / (1000 * 60 * 60 * 24));
-    // const pricePerNight = nights > 0 ? totalPrice / nights : 0;
-    
-    
-    // // Distribute profit across each night of the stay
-    // let currentDate = new Date(checkInDate);
-    // let nightsAdded = 0;
-    
-    // while (currentDate < checkOutDate) {
-    //     const daysAgo = Math.floor((today - currentDate) / (1000 * 60 * 60 * 24));
-        
-    //    
-        
-    //     // ONLY count dates that fall within the past 30 days
-    //     if (daysAgo >= 0 && daysAgo <= 30) {
-    //     dailyProfits[daysAgo] += pricePerNight;
-    //     nightsAdded++;
-    //    
-    //     } else if (daysAgo < 0) {
-    //     
-    //     } 
-        
-    //     currentDate.setDate(currentDate.getDate() + 1);
-    // }
-    
-    // });
     // Reverse arrays so 30 days ago is on the left, today is on the right
     return {
       labels: labels.reverse(),
@@ -318,7 +274,7 @@ const ProfitsGraph = ({ listings, allBookings }) => {
           </svg>
           <p>
             This graph shows daily profits from all your listings based on accepted bookings (past and future). 
-            Profits are distributed across the check-in to check-out dates. Future bookings are counted on today's date.
+            Profits are distributed across the check-in to check-out dates. Future bookings are counted on today&apos;s date.
           </p>
         </div>
       </div>

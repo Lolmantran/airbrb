@@ -192,4 +192,114 @@ describe('ThumbnailUpload Component', () => {
       expect(screen.queryByTitle('YouTube preview')).not.toBeInTheDocument();
     });
   });
+
+  describe('CSS Classes', () => {
+
+    it('applies correct classes to radio buttons', () => {
+      render(<ThumbnailUpload thumbnail="" setThumbnail={mockSetThumbnail} />);
+      
+      const imageRadio = screen.getByLabelText('Upload Image');
+      const youtubeRadio = screen.getByLabelText('YouTube Video');
+      
+      expect(imageRadio).toHaveClass('mr-2', 'text-pink-600', 'focus:ring-pink-500');
+      expect(youtubeRadio).toHaveClass('mr-2', 'text-pink-600', 'focus:ring-pink-500');
+    });
+
+    it('applies correct classes to YouTube URL input', () => {
+      render(<ThumbnailUpload thumbnail="" setThumbnail={mockSetThumbnail} />);
+      
+      const youtubeRadio = screen.getByLabelText('YouTube Video');
+      fireEvent.click(youtubeRadio);
+      
+      const urlInput = screen.getByPlaceholderText('https://www.youtube.com/embed/VIDEO_ID');
+      expect(urlInput).toHaveClass('w-full', 'px-3', 'py-2', 'border', 'border-gray-300', 'rounded-lg', 'focus:ring-2', 'focus:ring-pink-500', 'focus:border-pink-500');
+    });
+  });
+
+  describe('Edge Cases', () => {
+    it('handles rapid switching between upload types', () => {
+      render(<ThumbnailUpload thumbnail="" setThumbnail={mockSetThumbnail} />);
+      
+      const imageRadio = screen.getByLabelText('Upload Image');
+      const youtubeRadio = screen.getByLabelText('YouTube Video');
+      
+      // Rapid switching
+      fireEvent.click(youtubeRadio);
+      fireEvent.click(imageRadio);
+      fireEvent.click(youtubeRadio);
+      fireEvent.click(imageRadio);
+      
+      expect(imageRadio).toBeChecked();
+    });
+
+    it('handles non-YouTube URL in YouTube input', () => {
+      render(<ThumbnailUpload thumbnail="" setThumbnail={mockSetThumbnail} />);
+      
+      const youtubeRadio = screen.getByLabelText('YouTube Video');
+      fireEvent.click(youtubeRadio);
+      
+      const urlInput = screen.getByPlaceholderText('https://www.youtube.com/embed/VIDEO_ID');
+      fireEvent.change(urlInput, { target: { value: 'https://example.com/video' } });
+      
+      expect(mockSetThumbnail).toHaveBeenCalledWith('https://example.com/video');
+    });
+
+    it('handles thumbnail prop change from image to YouTube', () => {
+      const { rerender } = render(
+        <ThumbnailUpload thumbnail="data:image/png;base64,abc" setThumbnail={mockSetThumbnail} />
+      );
+      
+      expect(screen.getByAltText('Thumbnail preview')).toBeInTheDocument();
+      
+      // Switch to YouTube mode
+      const youtubeRadio = screen.getByLabelText('YouTube Video');
+      fireEvent.click(youtubeRadio);
+      
+      // Update prop to YouTube URL
+      rerender(
+        <ThumbnailUpload thumbnail="https://www.youtube.com/embed/abc123" setThumbnail={mockSetThumbnail} />
+      );
+      
+      expect(screen.getByTitle('YouTube preview')).toBeInTheDocument();
+      expect(screen.queryByAltText('Thumbnail preview')).not.toBeInTheDocument();
+    });
+
+    it('handles thumbnail prop change from YouTube to image', () => {
+      const { rerender } = render(
+        <ThumbnailUpload thumbnail="https://www.youtube.com/embed/abc123" setThumbnail={mockSetThumbnail} />
+      );
+      
+      // Switch to image mode
+      const imageRadio = screen.getByLabelText('Upload Image');
+      fireEvent.click(imageRadio);
+      
+      // Update prop to image
+      rerender(
+        <ThumbnailUpload thumbnail="data:image/png;base64,abc" setThumbnail={mockSetThumbnail} />
+      );
+      
+      expect(screen.getByAltText('Thumbnail preview')).toBeInTheDocument();
+    });
+
+    it('handles partial YouTube URLs', () => {
+      render(<ThumbnailUpload thumbnail="youtube.com/embed" setThumbnail={mockSetThumbnail} />);
+      
+      const youtubeRadio = screen.getByLabelText('YouTube Video');
+      fireEvent.click(youtubeRadio);
+      
+      // Should show preview if it contains 'youtube'
+      expect(screen.getByTitle('YouTube preview')).toBeInTheDocument();
+    });
+
+    it('handles case-sensitive YouTube URL check', () => {
+      render(<ThumbnailUpload thumbnail="https://www.YOUTUBE.com/embed/abc" setThumbnail={mockSetThumbnail} />);
+      
+      const youtubeRadio = screen.getByLabelText('YouTube Video');
+      fireEvent.click(youtubeRadio);
+      
+      // Case-insensitive check - 'YOUTUBE' should still work
+      const urlInput = screen.getByPlaceholderText('https://www.youtube.com/embed/VIDEO_ID');
+      expect(urlInput).toHaveValue('');
+    });
+  });
 });

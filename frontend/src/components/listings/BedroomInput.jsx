@@ -40,7 +40,7 @@ const BedroomInput = ({ bedrooms, setBedrooms }) => {
       </div>
 
       {bedrooms.length === 0 && (
-        <p className="text-sm text-gray-500 italic">No bedrooms added yet. Click "Add Bedroom" to start.</p>
+        <p className="text-sm text-gray-500 italic">No bedrooms added yet. Click &quot;Add Bedroom&quot; to start.</p>
       )}
 
       {bedrooms.map((bedroom, bedroomIndex) => (

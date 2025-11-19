@@ -1,13 +1,15 @@
 import { formatDate } from "../../services/helper";
+
 const BookingStatusCard = ({ bookings }) => {
   if (!bookings || bookings.length === 0) {
     return (
       <div className="bg-white rounded-lg shadow-md p-6">
         <h3 className="text-lg font-bold text-gray-900 mb-2">Your Bookings</h3>
-        <p className="text-gray-600"> You haven't made any bookings for this property yet.</p>
+        <p className="text-gray-600">You haven&apos;t made any bookings for this property yet.</p>
       </div>
-    )
+    );
   }
+
   const getStatusColor = (status) => {
     switch (status) {
     case 'accepted':
@@ -20,6 +22,7 @@ const BookingStatusCard = ({ bookings }) => {
       return 'bg-gray-100 text-gray-800 border-gray-300';
     }
   };
+
   const getStatusIcon = (status) => {
     switch (status) {
     case 'accepted':
@@ -32,6 +35,7 @@ const BookingStatusCard = ({ bookings }) => {
       return '?';
     }
   };
+
   return (
     <div className="bg-white rounded-lg shadow-md p-6">
       <h3 className="text-lg font-bold text-gray-900 mb-4">Your Bookings</h3>
@@ -47,23 +51,25 @@ const BookingStatusCard = ({ bookings }) => {
                   {formatDate(booking.dateRange.start)} - {formatDate(booking.dateRange.end)}
                 </p>
                 <p className="text-sm text-gray-600">
-                                    Booking ID: {booking.id}
+                  Booking ID: {booking.id}
                 </p>
               </div>
               <span
-                className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(booking.status)}`}>
+                className={`px-3 py-1 rounded-full text-xs font-medium border ${getStatusColor(booking.status)}`}
+              >
                 {getStatusIcon(booking.status)} {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
               </span>
             </div>
             {booking.totalPrice && (
               <p className="text-sm text-gray-600">
-                                Total: <span className="font-semibold">${booking.totalPrice}</span>
+                Total: <span className="font-semibold">${booking.totalPrice}</span>
               </p>
             )}
           </div>
         ))}
       </div>
     </div>
-  )
-}
+  );
+};
+
 export default BookingStatusCard;

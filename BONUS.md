@@ -55,84 +55,164 @@ acceptedBookings.forEach(booking => {
 I implemented all required features for a 2-person team while working solo, except for task 2.6.3 (Polling). Additionally, I added a new analytics feature beyond the requirements.
 
 ---
-
-## Additional Feature: Listing Analytics Dashboard
+## Bonus Feature : Multiple Property Images Gallery
 
 ### What It Does
-The **Listing Analytics** component shows important statistics about each listing in an easy-to-read dashboard with 4 key metrics.
+Users can upload multiple additional photos of their property (beyond the thumbnail) to showcase different rooms, views, and amenities. This mirrors the standard Airbnb experience where guests can browse through many property photos before booking.
 
-### The 4 Metrics Displayed:
+### Why This Feature Matters
+- **Better Guest Experience**: Potential guests can see more details about the property
+- **Increased Bookings**: Properties with more photos typically receive more bookings
+- **Realistic Platform**: Matches what users expect from modern accommodation platforms
+- **Transparency**: Shows the full property, building trust with potential guests
 
-#### 1. Days Online (Blue Card)
-- **What it shows**: How many days since the listing was first published
-- **How it's calculated**: Current date minus the date when listing was first published
-- **Icon**: Calendar icon
-- **Example**: If published on Jan 1, 2024 and today is Nov 20, 2025 = 689 days online
+### How It Works
 
-#### 2. Days Booked in 2025 (Green Card)
-- **What it shows**: Total number of nights booked for the current year (2025)
-- **How it's calculated**: Counts all accepted bookings in 2025 and adds up the nights
-- **Icon**: Clipboard with checkmark
-- **Example**: If someone books Dec 1-5 (4 nights) and Dec 10-12 (2 nights) = 6 nights total
+#### 1. Uploading Images (Edit Listing Page)
 
-#### 3. Profit in 2025 (Yellow Card)
-- **What it shows**: Total money earned from accepted bookings in 2025
-- **How it's calculated**: Adds up the total price of all accepted bookings in 2025
-- **Icon**: Dollar sign in circle
-- **Example**: Two bookings of $500 and $300 = $800 total profit
+**Location**: `EditListing.jsx`
 
-#### 4. Total Bookings (Purple Card)
-- **What it shows**: Total number of booking requests (all statuses)
-- **How it's calculated**: Simply counts all bookings (accepted, pending, declined)
-- **Icon**: Group of people
-- **Example**: 3 accepted + 2 pending + 1 declined = 6 total bookings
+Users can:
+- Upload multiple images at once using the file input
+- See preview thumbnails of all uploaded images
+- Remove individual images by hovering and clicking the X button
+- Images are converted to Base64 and stored in the listing metadata
 
-### Where It Appears
-- Shows on the individual listing details page
-- Located at the top of the page, above booking requests
-- Only visible to the listing owner (host)
-
-### Visual Design
+**Code Implementation**:
 ```jsx
-// Each stat card has:
-- Colored background (blue/green/yellow/purple)
-- Matching colored icon
-- Large number display
-- Descriptive label below
+// File input accepts multiple images
+<input
+  type="file"
+  accept="image/*"
+  multiple
+  onChange={handleImageUpload}
+/>
+
+// Preview grid shows all uploaded images
+<div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+  {propertyImages.map((image, index) => (
+    <div key={index} className="relative group">
+      <img src={image} alt={`Property ${index + 1}`} />
+      <button onClick={() => removeImage(index)}>×</button>
+    </div>
+  ))}
+</div>
 ```
 
-### Code Implementation
+**Storage**:
+```javascript
+// Images stored in listing metadata
+metadata: {
+  propertyType,
+  bathrooms,
+  bedrooms,
+  amenities,
+  images: propertyImages  
+}
+```
 
-**Component Location**: 
-`frontend/src/components/listings/ListingAnalytics.jsx`
+#### 2. Displaying Images (Listing Detail Page)
 
-### Why This Feature Is Useful
+**Location**: `ListingDetail.jsx` and `ImageGallery.jsx`
 
-**For Hosts:**
-- Quick overview of listing performance
-- See how long listing has been active
-- Track yearly earnings at a glance
-- Monitor booking activity
+When viewing a listing:
+- Thumbnail is shown first
+- All additional images are combined into a gallery
+- Users can browse through all photos
+- Large, clear images help with booking decisions
 
-**For Users:**
-- Easy to understand metrics
-- Visual color coding
-- No need to calculate manually
-- All important stats in one place
+**Code Implementation**:
+```jsx
+// Combine thumbnail with additional images
+const allImages = [listing.thumbnail];
+if (listing.metadata?.images) {
+  allImages.push(...listing.metadata.images);
+}
 
-### Responsive Design
-- **Mobile**: 1 card per row (stacked vertically)
-- **Tablet**: 2 cards per row
-- **Desktop**: 4 cards in one row
+// Display in gallery component
+<ImageGallery images={allImages} title={listing.title} />
+```
 
-### Benefits Over Requirements
-- **More informative**: Shows multiple metrics instead of just one
-- **Better UX**: Easy to scan and understand
-- **Professional look**: Matches modern dashboard patterns
-- **Useful insights**: Helps hosts make decisions about pricing and availability
+#### 3. Image Gallery Component
+
+**Location**: `ImageGallery.jsx`
+
+Features:
+- **Main Display**: Large preview of selected image
+- **Thumbnail Strip**: Scrollable row of all images below
+- **Click to Switch**: Click any thumbnail to view it large
+- **Responsive**: Works on mobile, tablet, and desktop
+- **Visual Feedback**: Selected image has pink border
+
+
+### User Experience Benefits
+
+**For Hosts**:
+- Showcase their property comprehensively
+- Upload multiple photos in one go
+- Easy to add or remove images
+- See live preview of what guests will see
+
+**For Guests**:
+- See many property photos before booking
+- Browse through images easily
+- Make informed booking decisions
+- View large, clear images
+
+### Visual Design
+
+**Upload Interface**:
+- Clean file input with custom styling
+- Grid layout for image previews (2 columns on mobile, 3 on desktop)
+- Hover effect shows delete button
+- Images maintain aspect ratio
+
+**Gallery Interface**:
+- Large main image (aspect ratio 16:9)
+- Thumbnail strip below (scrollable on overflow)
+- Pink border highlights selected image
+- Rounded corners for modern look
+- Responsive sizing for all devices
+
+### Code Files Involved
+
+1. **EditListing.jsx** - Upload and manage images
+2. **ListingDetail.jsx** - Combine and pass images to gallery
+3. **ImageGallery.jsx** - Display and navigate images
+
+### Example Use Case
+
+**Scenario**: Host lists a 2-bedroom apartment
+
+1. **Upload Phase**:
+   - Host uploads thumbnail (required)
+   - Host uploads 8 additional photos:
+     - Living room
+     - Kitchen
+     - Bedroom 1
+     - Bedroom 2
+     - Bathroom
+     - Balcony view
+     - Building exterior
+     - Neighborhood
+
+2. **Guest Viewing Phase**:
+   - Guest clicks on listing
+   - Sees thumbnail first in large display
+   - Browses through all 9 images using thumbnail strip
+   - Gets complete view of property
+   - Makes informed booking decision
+
+### Comparison with Requirements
+
+**Basic Requirement**: 
+- Upload one thumbnail image
+
+**My Implementation**:
+- Upload one thumbnail (required)
+- Upload unlimited additional images (bonus)
+- Image gallery with navigation (bonus)
+- Easy image management (bonus)
+- Professional viewing experience (bonus)
 
 ---
-
-## Summary
-
-While implementing all the 2-person team requirements solo, I added this analytics dashboard to give hosts better insights into their listings' performance. The feature uses clean, simple calculations and presents data in an easy-to-understand visual format with color-coded cards and icons.

@@ -32,7 +32,37 @@ import {
 
 const app = express();
 
-app.use(cors());
+// CORS configuration for Vercel deployment
+const corsOptions = {
+  origin: function (origin, callback) {
+    const allowedOrigins = [
+      'http://localhost:3000',
+      'http://localhost:5005',
+      'https://airbrb-lq1vyawzc-khanhs-projects-625038af.vercel.app', // Your Vercel frontend URL
+      'https://z5577208-airbrb-fe.vercel.app/',
+      /\.vercel\.app$/ // Allow all Vercel preview deployments
+    ];
+    
+    // Allow requests with no origin (mobile apps, curl, Postman, etc.)
+    if (!origin) return callback(null, true);
+    
+    const isAllowed = allowedOrigins.some(allowed => {
+      if (allowed instanceof RegExp) {
+        return allowed.test(origin);
+      }
+      return allowed === origin;
+    });
+    
+    if (isAllowed) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true
+};
+
+app.use(cors(corsOptions));
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json({ limit: '50mb' }));
 app.use(morgan(':method :url :status'));
@@ -259,12 +289,16 @@ app.get('/', (req, res) => res.redirect('/docs'));
 
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
-const configData = JSON.parse(fs.readFileSync('../frontend/backend.config.json'));
-const port = 'BACKEND_PORT' in configData ? configData.BACKEND_PORT : 5033;
+// Export the Express app for Vercel serverless
+export default app;
 
-const server = app.listen(port, () => {
-  console.log(`Backend is now listening on port ${port}!`);
-  console.log(`For API docs, navigate to http://localhost:${port}`);
-});
+// Only start the server if not running on Vercel
+if (process.env.VERCEL !== '1') {
+  const configData = JSON.parse(fs.readFileSync('../frontend/backend.config.json'));
+  const port = 'BACKEND_PORT' in configData ? configData.BACKEND_PORT : 5005;
 
-export default server;
+  app.listen(port, () => {
+    console.log(`Backend is now listening on port ${port}!`);
+    console.log(`For API docs, navigate to http://localhost:${port}`);
+  });
+}

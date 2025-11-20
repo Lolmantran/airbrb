@@ -42,7 +42,7 @@ const EditListing = () => {
       setBathrooms(listing.metadata?.bathrooms || '');
       setBedrooms(listing.metadata?.bedrooms || []);
       setAmenities(listing.metadata?.amenities || []);
-      setPropertyImages(listing.metadata?.propertyImages || []);
+      setPropertyImages(listing.metadata?.images || []);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -80,7 +80,7 @@ const EditListing = () => {
           bathrooms: parseInt(bathrooms),
           bedrooms, 
           amenities,
-          propertyImages,
+          images: propertyImages,
         }
       };
       await listings.update(id, listingData);

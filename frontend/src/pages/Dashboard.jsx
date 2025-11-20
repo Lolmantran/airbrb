@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom'; // ADD THIS IMPORT
 import { listings, bookings } from '../services/api';
 import PublicListingCard from '../components/listings/PublicListingCard';
 import Toast from '../components/common/Toast';
@@ -11,7 +12,9 @@ import {
   sortByRating,
   sortWithUserBookingsFirst
 } from "../services/helper"
+
 const Dashboard = () => {
+  const navigate = useNavigate(); // ADD THIS LINE
   const [allListings, setAllListings] = useState([]);
   const [displayedListings, setDisplayedListings] = useState([]);
   const [userBookings, setUserBookings] = useState([]);
@@ -20,9 +23,11 @@ const Dashboard = () => {
   const [activeFilters, setActiveFilters] = useState(null);
 
   const isLoggedIn = !!localStorage.getItem('token');
+
   useEffect(() => {
     fetchData();
   }, []);
+
   const fetchData = async () => {
     setIsLoading(true);
     try {
@@ -46,8 +51,6 @@ const Dashboard = () => {
           setUserBookings(bookingsResponse.bookings || []);
         } catch (err) {
           setError(err.message);
-        } finally {
-          setIsLoading(false);
         }
       }
     } catch (err) {
@@ -110,24 +113,41 @@ const Dashboard = () => {
   const handleClearFilters = () => {
     setActiveFilters(null);
   };
+
+  const handleCardClick = (listingId) => {
+    let url = `/listing/${listingId}`;
+    
+    if (activeFilters?.dateRange?.start && activeFilters?.dateRange?.end) {
+      const params = new URLSearchParams({
+        checkIn: activeFilters.dateRange.start,
+        checkOut: activeFilters.dateRange.end
+      });
+      url += `?${params.toString()}`;
+    }
+    
+    navigate(url);
+  };
     
   return (
     <div className='max-w-7xl mx-auto'>
       {error && <Toast message={error} type="error" onClose={() => setError('')}/>}
+      
       {/* Header */}
       <div className='mb-8'>
         <h1 className='text-4xl font-bold text-gray-900 mb-2'>
-                    Find Your Perfect Stay
+          Find Your Perfect Stay
         </h1>
         <p className='text-gray-600 text-lg'>
-                    Discover unique places to stay around the world
+          Discover unique places to stay around the world
         </p>
       </div>
+
       {/* Search Filters */}
       <SearchFilters 
         onApplyFilters={handleApplyFilters}
         onClearFilters={handleClearFilters}
       />
+
       {/* Loading State */}
       {isLoading && (
         <div className="text-center py-12">
@@ -135,6 +155,7 @@ const Dashboard = () => {
           <p className="text-gray-600 mt-4">Loading listings...</p>
         </div>
       )}
+
       {/* Empty State */}
       {!isLoading && displayedListings.length === 0 && (
         <div className="text-center py-12 bg-white rounded-lg shadow-md">
@@ -145,19 +166,25 @@ const Dashboard = () => {
           <p className="text-gray-600">Check back later for new properties!</p>
         </div>
       )}
+
       {/* Result count */}
       {!isLoading && displayedListings.length > 0 && (
         <div className='mb-4'>
           <p className='text-gray-600'>
-                        Showing <strong>{displayedListings.length}</strong> {displayedListings.length === 1 ? 'listing' : 'listings'}
+            Showing <strong>{displayedListings.length}</strong> {displayedListings.length === 1 ? 'listing' : 'listings'}
           </p>
         </div>
       )}
+
       {/* Listings Grid */}
       {!isLoading && displayedListings.length > 0 && (
         <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6'>
           {displayedListings.map((listing) => (
-            <PublicListingCard key={listing.id} listing={listing}/>
+            <PublicListingCard 
+              key={listing.id} 
+              listing={listing} 
+              onClick={() => handleCardClick(listing.id)}
+            />
           ))}
         </div>
       )}

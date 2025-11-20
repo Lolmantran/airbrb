@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { listings, bookings, reviews as reviewsApi } from '../services/api';
 import ImageGallery from '../components/listings/ImageGallery';
 import BookingStatusCard from '../components/listings/BookingStatusCard';
@@ -14,7 +14,8 @@ import { calculateNights } from '../services/helper';
 const ListingDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  
+  const [searchParams] = useSearchParams();
+
   const [listing, setListing] = useState(null);
   const [userBookings, setUserBookings] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -25,6 +26,13 @@ const ListingDetail = () => {
 
   const isLoggedIn = !!localStorage.getItem('token');
 
+  // Get search dates from URL params
+  const searchCheckIn = searchParams.get('checkIn');
+  const searchCheckOut = searchParams.get('checkOut');
+  console.log(`search check in date is: ${searchCheckIn}`)
+  console.log(`search check out date is: ${searchCheckOut}`)
+  const hasSearchDates = searchCheckIn && searchCheckOut;
+
   useEffect(() => {
     fetchListingDetails();
   }, [id]);
@@ -32,11 +40,9 @@ const ListingDetail = () => {
   const fetchListingDetails = async () => {
     setIsLoading(true);
     try {
-      // Fetch listing details
       const response = await listings.getById(id);
       setListing(response.listing);
 
-      // Fetch user's bookings if logged in
       if (isLoggedIn) {
         await fetchUserBookings();
       }
@@ -63,8 +69,6 @@ const ListingDetail = () => {
     try {
       await bookings.create(id, dateRange, totalPrice);
       setSuccess(`Booking request submitted! Your booking for ${calculateNights(dateRange.start, dateRange.end)} night(s) is pending approval.`);
-      
-      // Refresh user bookings
       await fetchUserBookings();
     } catch (err) {
       throw new Error(err.message || 'Failed to create booking');
@@ -75,8 +79,6 @@ const ListingDetail = () => {
     try {
       await reviewsApi.create(listingId, bookingId, review);
       setSuccess('Review submitted successfully!');
-      
-      // Refresh listing to show new review
       const response = await listings.getById(id);
       setListing(response.listing);
     } catch (err) {
@@ -115,33 +117,41 @@ const ListingDetail = () => {
     );
   }
 
-  // Calculate total beds
   const totalBeds = listing.metadata?.bedrooms?.reduce((total, bedroom) => {
     return total + bedroom.beds.reduce((sum, bed) => sum + bed.count, 0);
   }, 0) || 0;
 
-  // Calculate average rating
   const reviews = listing.reviews || [];
   const averageRating = reviews.length > 0
     ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
     : 0;
 
-  // Prepare images array (thumbnail + additional images)
   const allImages = [listing.thumbnail];
   if (listing.metadata?.images) {
     allImages.push(...listing.metadata.images);
   }
 
-  // Get accepted bookings for review form
   const acceptedBookings = userBookings.filter(booking => booking.status === 'accepted');
+
+  // Calculate price display based on search dates
+  let priceDisplay = {
+    amount: listing.price,
+    label: 'per night'
+  };
+
+  if (hasSearchDates) {
+    const nights = calculateNights(searchCheckIn, searchCheckOut);
+    priceDisplay = {
+      amount: listing.price * nights,
+      label: `total for ${nights} night${nights !== 1 ? 's' : ''}`
+    };
+  }
 
   return (
     <div className="max-w-7xl mx-auto">
-      {/* Toast Messages */}
       {error && <Toast message={error} type="error" onClose={() => setError('')} />}
       {success && <Toast message={success} type="success" onClose={() => setSuccess('')} />}
 
-      {/* Back Button */}
       <button
         onClick={() => navigate('/')}
         className="flex items-center text-gray-600 hover:text-gray-900 mb-6 transition-colors"
@@ -155,15 +165,24 @@ const ListingDetail = () => {
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-4xl font-bold text-gray-900 mb-2">{listing.title}</h1>
-        <div className="flex items-center gap-4 text-gray-600">
-          <p className="flex items-center">
-            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-            {listing.address}
-          </p>
-          <StarRating rating={averageRating} reviewCount={reviews.length} />
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4 text-gray-600">
+            <p className="flex items-center">
+              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              {listing.address}
+            </p>
+            <StarRating rating={averageRating} reviewCount={reviews.length} />
+          </div>
+          {/* Price Display */}
+          <div className="text-right">
+            <p className="text-3xl font-bold text-gray-900">
+              ${priceDisplay.amount}
+            </p>
+            <p className="text-sm text-gray-600">{priceDisplay.label}</p>
+          </div>
         </div>
       </div>
 
@@ -214,7 +233,6 @@ const ListingDetail = () => {
               </div>
             </div>
 
-            {/* Amenities */}
             {listing.metadata?.amenities && listing.metadata.amenities.length > 0 && (
               <div>
                 <h3 className="font-bold text-gray-900 mb-3">Amenities</h3>
@@ -232,7 +250,6 @@ const ListingDetail = () => {
             )}
           </div>
 
-          {/* Rating Breakdown - NEW */}
           {reviews.length > 0 && (
             <RatingBreakdown
               reviews={reviews}
@@ -292,13 +309,15 @@ const ListingDetail = () => {
 
         {/* Right Column - Booking & Status */}
         <div className="space-y-6">
-          {/* Booking Form */}
-          <BookingForm listing={listing} onBookingSuccess={handleBookingSuccess} />
+          <BookingForm 
+            listing={listing} 
+            onBookingSuccess={handleBookingSuccess}
+            initialCheckIn={searchCheckIn}
+            initialCheckOut={searchCheckOut}
+          />
 
-          {/* User Bookings Status */}
           {isLoggedIn && <BookingStatusCard bookings={userBookings} />}
 
-          {/* Review Form - Only show if user has accepted bookings */}
           {isLoggedIn && acceptedBookings.length > 0 && (
             <ReviewForm 
               listingId={id}
@@ -309,7 +328,6 @@ const ListingDetail = () => {
         </div>
       </div>
 
-      {/* Reviews Modal */}
       <ReviewsModal
         isOpen={reviewsModalOpen}
         onClose={() => setReviewsModalOpen(false)}

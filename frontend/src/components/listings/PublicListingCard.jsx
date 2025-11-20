@@ -1,8 +1,6 @@
-import { useNavigate } from "react-router-dom";
 import StarRating from "./StarRating";
 
-const PublicListingCard = ({ listing }) => {
-  const navigate = useNavigate();
+const PublicListingCard = ({ listing, onClick }) => {
   const totalBeds = listing.metadata?.bedrooms?.reduce((total, bedroom) => {
     return total + bedroom.beds.reduce((sum, bed) => sum + bed.count, 0);
   }, 0) || 0;
@@ -11,9 +9,11 @@ const PublicListingCard = ({ listing }) => {
     ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length
     : 0;
   const isYouTube = listing.thumbnail && listing.thumbnail.includes('youtube');
+  
   return (
-    <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow cursor-pointer"
-      onClick={() => navigate(`/listing/${listing.id}`)}
+    <div 
+      className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow cursor-pointer"
+      onClick={onClick}
     >
       {/* Thumbnail */}
       <div className="relative h-56 bg-gray-200">
@@ -82,4 +82,5 @@ const PublicListingCard = ({ listing }) => {
     </div>
   )
 };
+
 export default PublicListingCard;

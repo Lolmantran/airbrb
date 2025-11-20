@@ -37,9 +37,8 @@ const corsOptions = {
   origin: function (origin, callback) {
     const allowedOrigins = [
       'http://localhost:3000',
-      'http://localhost:5005',
-      'https://airbrb-lq1vyawzc-khanhs-projects-625038af.vercel.app', // Your Vercel frontend URL
-      'https://z5577208-airbrb-fe.vercel.app/',
+      'http://localhost:5173',
+      'https://z5577208-airbrb-fe.vercel.app',
       /\.vercel\.app$/ // Allow all Vercel preview deployments
     ];
     
@@ -56,10 +55,13 @@ const corsOptions = {
     if (isAllowed) {
       callback(null, true);
     } else {
+      console.log('❌ CORS blocked origin:', origin);
       callback(new Error('Not allowed by CORS'));
     }
   },
-  credentials: true
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 };
 
 app.use(cors(corsOptions));
@@ -294,8 +296,8 @@ export default app;
 
 // Only start the server if not running on Vercel
 if (process.env.VERCEL !== '1') {
-  const configData = JSON.parse(fs.readFileSync('../frontend/backend.config.json'));
-  const port = 'BACKEND_PORT' in configData ? configData.BACKEND_PORT : 5005;
+  // Get port from environment variable or use default
+  const port = process.env.PORT || 5005;
 
   app.listen(port, () => {
     console.log(`Backend is now listening on port ${port}!`);

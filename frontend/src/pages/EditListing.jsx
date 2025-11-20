@@ -32,21 +32,21 @@ const EditListing = () => {
   const fetchListing = async () => {
     setIsFetching(true);
     try {
-        const response = await listings.getById(id);
-        const listing = response.listing;
-        setTitle(listing.title || '');
-        setAddress(listing.address || '');
-        setPrice(listing.price || '');
-        setThumbnail(listing.thumbnail || '');
-        setPropertyType(listing.metadata?.propertyType || 'House');
-        setBathrooms(listing.metadata?.bathrooms || '');
-        setBedrooms(listing.metadata?.bedrooms || []);
-        setAmenities(listing.metadata?.amenities || []);
-        setPropertyImages(listing.metadata?.propertyImages || []);
+      const response = await listings.getById(id);
+      const listing = response.listing;
+      setTitle(listing.title || '');
+      setAddress(listing.address || '');
+      setPrice(listing.price || '');
+      setThumbnail(listing.thumbnail || '');
+      setPropertyType(listing.metadata?.propertyType || 'House');
+      setBathrooms(listing.metadata?.bathrooms || '');
+      setBedrooms(listing.metadata?.bedrooms || []);
+      setAmenities(listing.metadata?.amenities || []);
+      setPropertyImages(listing.metadata?.images || []);
     } catch (err) {
-        setError(err.message);
+      setError(err.message);
     } finally {
-        setIsFetching(false);
+      setIsFetching(false);
     }
   };
   const handleSubmit = async (e) => {
@@ -70,28 +70,28 @@ const EditListing = () => {
     }
     setIsLoading(true);
     try {
-        const listingData = {
-            title,
-            address,
-            price: parseFloat(price),
-            thumbnail,
-            metadata: {
-                propertyType,
-                bathrooms: parseInt(bathrooms),
-                bedrooms, 
-                amenities,
-                propertyImages,
-            }
-        };
-        await listings.update(id, listingData);
-        setSuccess('Listing updated successfully!');
-        setTimeout(() => {
-            navigate('/hosted-listings');
-        }, 1500);
+      const listingData = {
+        title,
+        address,
+        price: parseFloat(price),
+        thumbnail,
+        metadata: {
+          propertyType,
+          bathrooms: parseInt(bathrooms),
+          bedrooms, 
+          amenities,
+          images: propertyImages,
+        }
+      };
+      await listings.update(id, listingData);
+      setSuccess('Listing updated successfully!');
+      setTimeout(() => {
+        navigate('/hosted-listings');
+      }, 1500);
     } catch (err) {
-        setError(err.message);
+      setError(err.message);
     } finally {
-        setIsLoading(false);
+      setIsLoading(false);
     }
   };
   const handleImageUpload = (e) => {

@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate} from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
 import Register from './pages/Register';
 import Navbar from './components/common/Navbar';
@@ -8,6 +8,8 @@ import ProtectedRoute from './components/common/ProtectedRoute';
 import HostedListings from './pages/HostedListings';
 import CreateListing from './pages/CreateListing';
 import EditListing from './pages/EditListing';
+import ListingDetail from './pages/ListingDetail';
+import ManageBookings from './pages/ManageBookings';
 function App() {
 
   return (
@@ -20,6 +22,7 @@ function App() {
               <Route path="/" element={<Dashboard/>}/>
               <Route path="/login" element={<Login/>}/>
               <Route path="/register" element={<Register/>}/>
+              <Route path="/listing/:id" element={<ListingDetail />} />
               <Route 
                 path="/hosted-listings" 
                 element={
@@ -28,6 +31,11 @@ function App() {
                   </ProtectedRoute>
                 } 
               />
+              <Route path="/hosted-listings/:id/bookings" element={
+                <ProtectedRoute>
+                  <ManageBookings />
+                </ProtectedRoute>
+              } />
               <Route 
                 path="/create-listing" 
                 element={

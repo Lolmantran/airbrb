@@ -56,7 +56,7 @@ const PublishModal = ({ isOpen, onClose, onConfirm, listingTitle }) => {
       <div className="bg-white rounded-lg p-6 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
         <h3 className="text-2xl font-bold text-gray-900 mb-2">Publish Listing</h3>
         <p className="text-gray-600 mb-6">
-          Set availability dates for <strong>"{listingTitle}"</strong>
+          Set availability dates for <strong>&quot;{listingTitle}&quot;</strong>
         </p>
 
         {error && (

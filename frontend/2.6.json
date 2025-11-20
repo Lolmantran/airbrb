@@ -1,0 +1,37 @@
+{
+  "title": "Luxury Beachfront Apartment",
+  "address": "456 Ocean Drive, Bondi Beach, NSW 2026",
+  "price": 250,
+  "thumbnail": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300'%3E%3Crect fill='%234A90E2' width='400' height='300'/%3E%3Ctext fill='white' x='50%25' y='50%25' text-anchor='middle' dominant-baseline='middle' font-size='24'%3EBeachfront Apartment%3C/text%3E%3C/svg%3E",
+  "metadata": {
+    "propertyType": "Apartment",
+    "bathrooms": 2,
+    "bedrooms": [
+      {
+        "beds": [
+          {
+            "type": "Queen",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "beds": [
+          {
+            "type": "Single",
+            "count": 2
+          }
+        ]
+      }
+    ],
+    "amenities": [
+      "WiFi",
+      "Kitchen",
+      "Air Conditioning",
+      "TV",
+      "Parking",
+      "Ocean View"
+    ],
+    "images": []
+  }
+}

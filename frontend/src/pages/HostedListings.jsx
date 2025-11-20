@@ -1,23 +1,68 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { listings } from '../services/api';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { listings, bookings } from '../services/api';
 import ListingCard from '../components/listings/ListingCard';
 import DeleteConfirmModal from '../components/listings/DeleteConfirmModal';
 import PublishModal from '../components/listings/PublishModal';
+import ProfitsGraph from '../components/listings/ProfitsGraph';
 import Toast from '../components/common/Toast';
 
 const HostedListings = () => {
   const [myListings, setMyListings] = useState([]);
+  const [allBookings, setAllBookings] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [deleteModal, setDeleteModal] = useState({ isOpen: false, listing: null });
   const [publishModal, setPublishModal] = useState({ isOpen: false, listing: null });
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
-    fetchListings();
-  }, []);
+    fetchData();
+  }, [location.key]);
+
+  const fetchData = async () => {
+    setIsLoading(true);
+    try {
+      // Fetch listings
+      const listingsResponse = await listings.getAll();
+      const userEmail = localStorage.getItem('email');
+      
+      // Filter only listings created by current user
+      const userListings = listingsResponse.listings.filter(
+        listing => listing.owner === userEmail
+      );
+      
+      // Fetch full details for each listing to get published status
+      const detailedListings = await Promise.all(
+        userListings.map(async (listing) => {
+          try {
+            const detailResponse = await listings.getById(listing.id);
+            return { ...listing, ...detailResponse.listing };
+          } catch (err) {
+            console.error(`Failed to fetch details for listing ${listing.id}:`, err);
+            return listing; // Return basic listing if details fail
+          }
+        })
+      );
+      
+      setMyListings(detailedListings);
+
+      // Fetch all bookings for profit graph
+      try {
+        const bookingsResponse = await bookings.getAll();
+        setAllBookings(bookingsResponse.bookings || []);
+      } catch (err) {
+        console.error('Failed to fetch bookings:', err);
+        setAllBookings([]);
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to fetch listings');
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const fetchListings = async () => {
     setIsLoading(true);
@@ -44,6 +89,14 @@ const HostedListings = () => {
       );
       
       setMyListings(detailedListings);
+
+      // Refresh bookings too
+      try {
+        const bookingsResponse = await bookings.getAll();
+        setAllBookings(bookingsResponse.bookings || []);
+      } catch (err) {
+        console.error('Failed to fetch bookings:', err);
+      }
     } catch (err) {
       setError(err.message || 'Failed to fetch listings');
     } finally {
@@ -125,6 +178,11 @@ const HostedListings = () => {
           <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-pink-600"></div>
           <p className="text-gray-600 mt-4">Loading your listings...</p>
         </div>
+      )}
+
+      {/* Profits Graph - Only show if user has listings */}
+      {!isLoading && myListings.length > 0 && (
+        <ProfitsGraph listings={myListings} allBookings={allBookings} />
       )}
 
       {/* Empty State */}
